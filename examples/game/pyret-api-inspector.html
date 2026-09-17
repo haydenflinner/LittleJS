@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pyret API Inspector</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #000;
+            color: #0f0;
+            font-size: 14px;
+        }
+        .good { color: #0f0; }
+        .bad { color: #f00; }
+        .info { color: #0ff; }
+        pre { background: #111; padding: 10px; overflow-x: auto; }
+        button {
+            background: #0a0;
+            color: #000;
+            border: none;
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pyret API Deep Inspector</h1>
+
+    <div id="status">Capturing window state before loading...</div>
+    <button onclick="runTests()">Run Test Programs</button>
+
+    <h2>Findings:</h2>
+    <pre id="output"></pre>
+
+    <script>
+        const output = document.getElementById('output');
+        const status = document.getElementById('status');
+
+        function log(msg) {
+            output.textContent += msg + '\n';
+            console.log(msg);
+        }
+
+        // Capture window state BEFORE loading Pyret
+        const windowBefore = new Set(Object.keys(window));
+        log('Captured ' + windowBefore.size + ' globals before Pyret load\n');
+
+        status.textContent = 'Loading Pyret...';
+
+        const script = document.createElement('script');
+        script.src = '../../pyret-lang/build/phase0/pyret.jarr';
+
+        script.onload = () => {
+            status.textContent = 'Pyret loaded! Analyzing...';
+
+            // Find what's NEW
+            const windowAfter = new Set(Object.keys(window));
+            const newGlobals = [...windowAfter].filter(k => !windowBefore.has(k));
+
+            log('=== NEW GLOBALS ADDED BY PYRET ===');
+            if (newGlobals.length > 0) {
+                log('Found ' + newGlobals.length + ' new globals:\n');
+                newGlobals.forEach(key => {
+                    const val = window[key];
+                    const type = typeof val;
+                    log(`  ${key}: ${type}`);
+
+                    if (type === 'object' && val !== null) {
+                        const keys = Object.keys(val);
+                        if (keys.length > 0 && keys.length < 20) {
+                            log(`    Keys: ${keys.join(', ')}`);
+                        } else if (keys.length >= 20) {
+                            log(`    Keys: ${keys.slice(0, 10).join(', ')}... (${keys.length} total)`);
+                        }
+                    } else if (type === 'function') {
+                        log(`    Function with ${val.length} parameters`);
+                    }
+                });
+            } else {
+                log('No new globals! Pyret might be using modules/closures.\n');
+            }
+
+            log('\n=== CHECKING COMMON PATTERNS ===');
+
+            // Check for common module loaders
+            const patterns = [
+                'require',
+                'define',
+                'module',
+                'exports',
+                'pyret',
+                'runtime',
+                'Runtime',
+                'RUNTIME',
+                'makeRuntime',
+                'create_runtime',
+                'compile',
+                'run'
+            ];
+
+            patterns.forEach(name => {
+                if (window[name]) {
+                    log(`✓ Found window.${name} (${typeof window[name]})`);
+                    if (typeof window[name] === 'object') {
+                        const keys = Object.keys(window[name]);
+                        if (keys.length < 30) {
+                            log(`  Properties: ${keys.join(', ')}`);
+                        }
+                    }
+                }
+            });
+
+            log('\n=== CHECKING REQUIRE/DEFINE ===');
+            if (typeof window.require === 'function') {
+                log('✓ AMD/RequireJS detected!');
+                log('Attempting to require Pyret modules...\n');
+
+                try {
+                    // Try to require common Pyret modules
+                    const modules = [
+                        'js/namespace',
+                        'js/runtime-anf',
+                        'js/secure-loader',
+                        'pyret-base/js/runtime-anf'
+                    ];
+
+                    modules.forEach(mod => {
+                        try {
+                            const result = window.require(mod);
+                            log(`✓ require('${mod}') works!`);
+                            if (result && typeof result === 'object') {
+                                log(`  Exports: ${Object.keys(result).join(', ')}`);
+                            }
+                        } catch (e) {
+                            // Silent fail, module might not exist
+                        }
+                    });
+                } catch (e) {
+                    log('Require failed: ' + e.message);
+                }
+            }
+
+            log('\n=== SCRIPT ANALYSIS ===');
+            // Check script content
+            const scriptContent = script.textContent || '';
+            log('Script length: ' + script.src.length + ' chars');
+
+            status.textContent = 'Analysis complete! Check output below.';
+        };
+
+        script.onerror = () => {
+            status.textContent = 'Failed to load Pyret!';
+            log('ERROR: Could not load pyret.jarr');
+        };
+
+        document.head.appendChild(script);
+
+        // Test function
+        function runTests() {
+            log('\n\n=== ATTEMPTING TO RUN PYRET CODE ===');
+
+            // Try different ways to execute Pyret
+            if (window.require && typeof window.require === 'function') {
+                try {
+                    log('Trying to load runtime via require...');
+                    const runtime = window.require('js/runtime-anf');
+                    if (runtime) {
+                        log('✓ Got runtime!');
+                        log('Runtime exports: ' + Object.keys(runtime).join(', '));
+
+                        // Try to create runtime instance
+                        if (runtime.makeRuntime) {
+                            log('\nAttempting to create runtime instance...');
+                            const rt = runtime.makeRuntime();
+                            log('✓ Runtime created!');
+                            log('Runtime type: ' + typeof rt);
+                            log('Runtime methods: ' + Object.keys(rt).slice(0, 20).join(', '));
+                        }
+                    }
+                } catch (e) {
+                    log('✗ Error: ' + e.message);
+                    log('Stack: ' + e.stack);
+                }
+            } else {
+                log('No require() function available.');
+                log('Pyret might need a different loading mechanism.');
+            }
+        }
+    </script>
+</body>
+</html>

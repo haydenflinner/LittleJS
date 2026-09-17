@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handwrite Calibration — &amp; Tool</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0e1018; color: #ccd4ef; font-family: 'Segoe UI', system-ui, monospace, sans-serif; font-size: 13px; height: 100dvh; display: flex; flex-direction: column; }
+    header { padding: 8px 12px; background: #161a28; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+    header h1 { font-size: 13px; font-weight: 600; color: #a0b0e8; letter-spacing: 0.04em; }
+    .tabs { display: flex; gap: 4px; }
+    .tabs button { padding: 4px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #8090c0; cursor: pointer; font-size: 12px; }
+    .tabs button.active { background: rgba(60,90,200,0.3); border-color: rgba(80,120,255,0.5); color: #c0d0ff; }
+    .tabs button:hover:not(.active) { background: rgba(255,255,255,0.06); }
+    #status { font-size: 11px; color: #6070b0; }
+    main { flex: 1; overflow: hidden; display: flex; }
+
+    /* ── Calibrate ─────────────────────────────────────────────────── */
+    #section-calibrate {
+      flex: 1; display: flex; gap: 12px; padding: 10px; overflow: auto;
+      flex-wrap: wrap; align-content: flex-start;
+    }
+    .char-panel {
+      width: min(230px, 100%); flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .char-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #4a5680; margin-bottom: 3px; }
+    .char-grid { display: flex; flex-wrap: wrap; gap: 3px; }
+    .char-btn {
+      width: 26px; height: 26px; border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.11);
+      background: rgba(255,255,255,0.04);
+      color: #8898c8; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; font-family: monospace; touch-action: manipulation;
+    }
+    .char-btn.selected { background: rgba(60,90,200,0.38); border-color: rgba(80,130,255,0.75); color: #d0e0ff; }
+    /* green dot: has user-trained samples */
+    .char-btn.has-samples::after {
+      content: ''; position: absolute; bottom: 2px; right: 2px;
+      width: 4px; height: 4px; border-radius: 50%; background: #55c880;
+    }
+    /* amber dot: has active built-in template */
+    .char-btn.has-builtin::before {
+      content: ''; position: absolute; bottom: 2px; left: 2px;
+      width: 4px; height: 4px; border-radius: 50%; background: #c09030;
+    }
+    /* wider variant for multi-word shape names */
+    .char-btn.shape-btn { width: auto; padding: 0 7px; font-size: 11px; font-family: inherit; }
+    @media (max-width: 560px) {
+      .char-btn { width: 22px; height: 22px; font-size: 11px; }
+      .char-btn.shape-btn { width: auto; padding: 0 6px; }
+    }
+
+    .train-panel { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+    .train-header { display: flex; align-items: center; gap: 8px; }
+    .train-char-display { font-size: 24px; font-family: monospace; color: #c0d4ff; min-width: 28px; text-align: center; }
+    .train-sub { font-size: 11px; color: #4a5680; margin-top: 1px; }
+
+    .canvas-wrap { width: 100%; max-width: 300px; }
+    #train-canvas { display: block; width: 100%; border: 1px solid rgba(255,255,255,0.18); border-radius: 4px; background: #fff; cursor: crosshair; touch-action: none; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn { padding: 5px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #9aa8d0; cursor: pointer; font-size: 12px; touch-action: manipulation; }
+    .btn:hover { background: rgba(255,255,255,0.12); }
+    .btn.primary { background: rgba(50,80,190,0.32); border-color: rgba(80,130,255,0.5); color: #b8ccff; }
+    .btn.primary:hover { background: rgba(50,80,190,0.52); }
+    .btn.danger { background: rgba(160,30,30,0.22); border-color: rgba(210,50,50,0.4); color: #f09090; }
+    .btn.danger:hover { background: rgba(160,30,30,0.42); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+    .samples-section { display: flex; flex-direction: column; gap: 6px; }
+    .samples-group-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #4a5680;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .samples-group-label span { flex: 1; }
+    .thumbnails { display: flex; flex-wrap: wrap; gap: 5px; }
+    .thumb-wrap { position: relative; }
+    .thumb-wrap canvas { border: 1px solid rgba(255,255,255,0.12); border-radius: 3px; display: block; background: #fff; }
+    /* built-in thumbs: amber border */
+    .thumb-wrap.builtin canvas { border-color: rgba(180,120,20,0.55); }
+    .thumb-wrap:hover canvas { border-color: rgba(210,50,50,0.5) !important; }
+    .thumb-action {
+      position: absolute; top: -5px; right: -5px;
+      width: 16px; height: 16px; border-radius: 50%;
+      color: #fff; font-size: 10px;
+      display: none; align-items: center; justify-content: center;
+      cursor: pointer; border: none;
+    }
+    .thumb-action.delete { background: rgba(190,30,30,0.9); }
+    .thumb-action.restore { background: rgba(40,140,60,0.9); top: -5px; left: -5px; right: auto; }
+    .thumb-wrap:hover .thumb-action { display: flex; }
+    .thumb-wrap.suppressed canvas { opacity: 0.35; filter: grayscale(1); border-color: rgba(255,255,255,0.07) !important; }
+
+    /* ── Test ──────────────────────────────────────────────────────── */
+    #section-test {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: stretch; gap: 10px; padding: 10px; overflow: auto;
+    }
+    .section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #4a5680; }
+    .test-canvas-wrap { width: 100%; max-width: 600px; }
+    #test-canvas { display: block; width: 100%; border: 1px solid rgba(255,255,255,0.18); border-radius: 4px; background: #fff; cursor: crosshair; touch-action: none; }
+    .result-box {
+      width: 100%; max-width: 600px; min-height: 70px;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 4px;
+      background: rgba(255,255,255,0.03);
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+    }
+    #test-result-text { font-size: clamp(20px, 5vw, 38px); font-family: monospace; color: #d0e4ff; word-break: break-all; }
+    #test-result-text.placeholder { font-size: 14px; color: #364060; font-family: inherit; }
+    #test-matches { font-size: 11px; color: #4a5680; font-family: monospace; white-space: pre-wrap; min-height: 14px; }
+
+    /* dot legend */
+    .legend { display: flex; gap: 12px; font-size: 10px; color: #4a5680; }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot.green { background: #55c880; }
+    .dot.amber { background: #c09030; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>✍ Handwrite Calibration</h1>
+  <div class="tabs">
+    <button id="tab-cal" class="active" onclick="showTab('cal')">Calibrate</button>
+    <button id="tab-test" onclick="showTab('test')">Test</button>
+  </div>
+  <a href="bulk-calibrate.html" style="margin-left:auto;color:#6b7280;text-decoration:none;font-size:12px;white-space:nowrap" title="Bulk training — write sequences to train many characters at once">⚡ Bulk train</a>
+  <div id="status"></div>
+</header>
+
+<main>
+  <!-- ─── CALIBRATE ──────────────────────────────────────────── -->
+  <div id="section-calibrate">
+    <div class="char-panel">
+      <div class="legend">
+        <div class="legend-item"><div class="dot amber"></div> built-in template</div>
+        <div class="legend-item"><div class="dot green"></div> your samples</div>
+      </div>
+      <div>
+        <div class="char-group-label">Digits</div>
+        <div class="char-grid" id="grid-digits"></div>
+      </div>
+      <div>
+        <div class="char-group-label">Lowercase</div>
+        <div class="char-grid" id="grid-lower"></div>
+      </div>
+      <div>
+        <div class="char-group-label">Uppercase</div>
+        <div class="char-grid" id="grid-upper"></div>
+      </div>
+      <div>
+        <div class="char-group-label">Symbols</div>
+        <div class="char-grid" id="grid-symbols"></div>
+      </div>
+      <div>
+        <div class="char-group-label">Built-in shapes</div>
+        <div class="char-grid" id="grid-shapes"></div>
+      </div>
+    </div>
+
+    <div class="train-panel">
+      <div class="train-header">
+        <div class="train-char-display" id="train-char-display">?</div>
+        <div>
+          <div id="train-char-name" style="color:#a0b4e0">Select a character</div>
+          <div class="train-sub" id="train-count">—</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="train-canvas-wrap">
+        <canvas id="train-canvas"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-clear">Clear</button>
+        <button class="btn primary" id="btn-add" disabled>Add sample</button>
+        <button class="btn danger" id="btn-del-all" disabled>Delete my samples</button>
+      </div>
+
+      <div class="samples-section" id="samples-section"></div>
+    </div>
+  </div>
+
+  <!-- ─── TEST ───────────────────────────────────────────────── -->
+  <div id="section-test" hidden>
+    <div class="section-label">Draw here — recognizes after 1 s idle</div>
+    <div class="test-canvas-wrap" id="test-canvas-wrap">
+      <canvas id="test-canvas"></canvas>
+    </div>
+    <div class="section-label">Result</div>
+    <div class="result-box">
+      <div id="test-result-text" class="placeholder">write something above…</div>
+    </div>
+    <div id="test-matches"></div>
+    <button class="btn" id="btn-test-clear">Clear</button>
+  </div>
+</main>
+
+<script type="module">
+import { QDollarRecognizer, Point } from './qdollar-recognizer/qdollar.js';
+import { TrajectoryRecognizer } from './qdollar-recognizer/trajectoryRecognizer.js';
+import { fuseAllowed, glyphChar, recognizeWordGlyphs } from './hwMatchMode.js';
+import { convexHull, ptHullDist, strokeBBox, isDotStroke, segmentStrokes, segmentWords, clusterBBox } from './segmentation.js';
+import { loadSamples, saveSamples, getSuppressed, saveSuppressed, buildRecognizer } from './gestureStore.js';
+
+// ── Pristine recognizer (built-in templates only) ─────────────────────────────
+const _rec0 = new QDollarRecognizer();
+const _builtinByName = new Map(); // name → [PointCloud, ...]
+for (const pc of _rec0.PointClouds) {
+  if (!_builtinByName.has(pc.Name)) _builtinByName.set(pc.Name, []);
+  _builtinByName.get(pc.Name).push(pc);
+}
+
+// ── Character sets ────────────────────────────────────────────────────────────
+const CHARS = {
+  digits:  [...'0123456789'],
+  lower:   [...'abcdefghijklmnopqrstuvwxyz'],
+  upper:   [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
+  symbols: [...'|><.\'"+=-*/()!?@#_&', '〃']
+};
+const _allCharNames = new Set([...CHARS.digits, ...CHARS.lower, ...CHARS.upper, ...CHARS.symbols]);
+const _builtinShapes = [..._builtinByName.keys()].filter(n => !_allCharNames.has(n));
+
+const CHAR_HINTS = {
+  '"': 'copy operator (ditto)',
+  '〃': 'copy operator (ditto)',
+  '#': 'number prefix (#42)',
+  '`': 'operator prefix',
+};
+
+let selectedChar = null;
+
+function buildGrid(id, chars, isShape = false) {
+  const grid = document.getElementById(id);
+  for (const c of chars) {
+    const btn = document.createElement('button');
+    btn.className = isShape ? 'char-btn shape-btn' : 'char-btn';
+    btn.textContent = c;
+    btn.dataset.c = c;
+    if (CHAR_HINTS[c]) btn.title = CHAR_HINTS[c];
+    if (c === '"' || c === '〃') btn.classList.add('shape-btn');
+    btn.addEventListener('click', () => selectChar(c));
+    grid.appendChild(btn);
+  }
+}
+buildGrid('grid-digits', CHARS.digits);
+buildGrid('grid-lower', CHARS.lower);
+buildGrid('grid-upper', CHARS.upper);
+buildGrid('grid-symbols', CHARS.symbols);
+buildGrid('grid-shapes', _builtinShapes, true);
+
+function refreshGrid() {
+  const counts = {};
+  for (const s of loadSamples()) counts[s.name] = (counts[s.name] || 0) + 1;
+  const suppressed = getSuppressed();
+  document.querySelectorAll('.char-btn').forEach(b => {
+    const c = b.dataset.c;
+    b.classList.toggle('has-samples', !!counts[c]);
+    b.classList.toggle('has-builtin', _builtinByName.has(c) && !suppressed.has(c));
+    b.classList.toggle('selected', c === selectedChar);
+  });
+}
+
+function selectChar(c) {
+  selectedChar = c;
+  document.getElementById('train-char-display').textContent = c;
+  const hint = CHAR_HINTS[c];
+  document.getElementById('train-char-name').textContent = hint ? `Char: "${c}" — ${hint}` : `Char: "${c}"`;
+  clearTrainCanvas();
+  refreshGrid(); refreshCountLabel(); refreshSamplesSection();
+  document.getElementById('btn-add').disabled = false;
+  document.getElementById('btn-del-all').disabled = false;
+}
+
+function refreshCountLabel() {
+  if (!selectedChar) return;
+  const n = loadSamples().filter(s => s.name === selectedChar).length;
+  const suppressed = getSuppressed();
+  const builtins = (_builtinByName.get(selectedChar) || []).length;
+  const activeBi = suppressed.has(selectedChar) ? 0 : builtins;
+  const parts = [];
+  if (activeBi) parts.push(`${activeBi} built-in`);
+  if (suppressed.has(selectedChar) && builtins) parts.push(`(1 suppressed)`);
+  if (n) parts.push(`${n} your sample${n === 1 ? '' : 's'}`);
+  document.getElementById('train-count').textContent =
+    parts.length ? parts.join(' · ') : 'No samples yet — draw then click Add sample';
+}
+
+// ── Responsive canvas sizing ──────────────────────────────────────────────────
+const tc = document.getElementById('train-canvas');
+const tctx = tc.getContext('2d');
+const tcWrap = document.getElementById('train-canvas-wrap');
+
+function sizeTrainCanvas() {
+  const w = Math.floor(tcWrap.clientWidth);
+  if (tc.width === w && tc.height === w) return;
+  tc.width = w; tc.height = w; clearTrainCanvas();
+}
+
+const xc = document.getElementById('test-canvas');
+const xctx = xc.getContext('2d');
+const xcWrap = document.getElementById('test-canvas-wrap');
+
+function sizeTestCanvas() {
+  const w = Math.floor(xcWrap.clientWidth);
+  const h = Math.max(100, Math.round(w * 220 / 600));
+  if (xc.width === w && xc.height === h) return;
+  xc.width = w; xc.height = h; clearTestCanvas();
+}
+
+const ro = new ResizeObserver(() => { sizeTrainCanvas(); sizeTestCanvas(); });
+ro.observe(tcWrap); ro.observe(xcWrap);
+
+// ── Training canvas ───────────────────────────────────────────────────────────
+let tStrokes = [], tCurPts = null, tDown = false;
+
+function clearTrainCanvas() {
+  tStrokes = []; tCurPts = null; tDown = false;
+  tctx.fillStyle = '#fff'; tctx.fillRect(0, 0, tc.width, tc.height);
+}
+
+function redrawTrain() {
+  tctx.fillStyle = '#fff'; tctx.fillRect(0, 0, tc.width, tc.height);
+  tctx.strokeStyle = '#1a2040'; tctx.lineWidth = 3; tctx.lineCap = 'round'; tctx.lineJoin = 'round';
+  for (const { pts } of [...tStrokes, ...(tCurPts ? [{ pts: tCurPts }] : [])]) {
+    if (pts.length < 2) continue;
+    tctx.beginPath(); tctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) tctx.lineTo(pts[i].x, pts[i].y);
+    tctx.stroke();
+  }
+}
+
+function canvasXY(e, canvas) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+tc.addEventListener('pointerdown', e => {
+  tDown = true; tc.setPointerCapture(e.pointerId);
+  tCurPts = [canvasXY(e, tc)]; redrawTrain();
+});
+tc.addEventListener('pointermove', e => {
+  if (!tDown) return;
+  const p = canvasXY(e, tc), last = tCurPts[tCurPts.length - 1];
+  if ((p.x-last.x)**2 + (p.y-last.y)**2 >= 4) { tCurPts.push(p); redrawTrain(); }
+});
+tc.addEventListener('pointerup', () => {
+  if (!tDown) return; tDown = false;
+  if (tCurPts?.length) tStrokes.push({ pts: tCurPts });
+  tCurPts = null; redrawTrain();
+});
+tc.addEventListener('pointercancel', () => { tDown = false; tCurPts = null; });
+
+document.getElementById('btn-clear').addEventListener('click', clearTrainCanvas);
+
+document.getElementById('btn-add').addEventListener('click', () => {
+  if (!selectedChar) { flash('Select a character first'); return; }
+  if (!tStrokes.length) { flash('Draw something first'); return; }
+  const pts = []; let sid = 1;
+  for (const { pts: sp } of tStrokes) { for (const p of sp) pts.push({ x: p.x, y: p.y, id: sid }); sid++; }
+  const all = loadSamples();
+  all.push({ name: selectedChar, points: pts });
+  saveSamples(all);
+  clearTrainCanvas();
+  refreshGrid(); refreshCountLabel(); refreshSamplesSection();
+  flash(`Saved sample for "${selectedChar}"`);
+});
+
+document.getElementById('btn-del-all').addEventListener('click', () => {
+  if (!selectedChar) return;
+  if (!confirm(`Delete ALL your samples for "${selectedChar}"?`)) return;
+  saveSamples(loadSamples().filter(s => s.name !== selectedChar));
+  refreshGrid(); refreshCountLabel(); refreshSamplesSection();
+  flash(`Deleted your samples for "${selectedChar}"`);
+});
+
+// ── Thumbnail rendering ───────────────────────────────────────────────────────
+// points: array of {x, y, id} (lowercase) OR {X, Y, ID} (Point objects from built-ins)
+function renderPointsToCanvas(canvas, points) {
+  const ctx2 = canvas.getContext('2d');
+  ctx2.fillStyle = '#fff'; ctx2.fillRect(0, 0, canvas.width, canvas.height);
+  if (points.length < 2) return;
+  // Normalise field names
+  const pts = points.map(p => ({ x: p.x ?? p.X, y: p.y ?? p.Y, id: p.id ?? p.ID }));
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const p of pts) { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
+  const pad = 4;
+  const scale = Math.min((canvas.width - pad*2) / Math.max(1, maxX-minX), (canvas.height - pad*2) / Math.max(1, maxY-minY));
+  const ox = pad + (canvas.width - pad*2 - (maxX-minX)*scale) / 2 - minX*scale;
+  const oy = pad + (canvas.height - pad*2 - (maxY-minY)*scale) / 2 - minY*scale;
+  ctx2.strokeStyle = '#1a2040'; ctx2.lineWidth = 1.5; ctx2.lineCap = 'round'; ctx2.lineJoin = 'round';
+  let curId = pts[0].id;
+  ctx2.beginPath(); ctx2.moveTo(pts[0].x*scale+ox, pts[0].y*scale+oy);
+  for (let j = 1; j < pts.length; j++) {
+    if (pts[j].id !== curId) { ctx2.stroke(); ctx2.beginPath(); ctx2.moveTo(pts[j].x*scale+ox, pts[j].y*scale+oy); curId = pts[j].id; }
+    else ctx2.lineTo(pts[j].x*scale+ox, pts[j].y*scale+oy);
+  }
+  ctx2.stroke();
+}
+
+function makeThumb(points, wrapClass, actionClass, actionLabel, onAction) {
+  const wrap = document.createElement('div');
+  wrap.className = 'thumb-wrap' + (wrapClass ? ' ' + wrapClass : '');
+  const c = document.createElement('canvas'); c.width = 56; c.height = 56;
+  renderPointsToCanvas(c, points);
+  const btn = document.createElement('button');
+  btn.className = 'thumb-action ' + actionClass;
+  btn.title = actionLabel; btn.textContent = actionClass === 'restore' ? '↩' : '✕';
+  btn.addEventListener('click', onAction);
+  wrap.appendChild(c); wrap.appendChild(btn);
+  return wrap;
+}
+
+function refreshSamplesSection() {
+  const section = document.getElementById('samples-section');
+  section.innerHTML = '';
+  if (!selectedChar) return;
+
+  const suppressed = getSuppressed();
+  const builtins = _builtinByName.get(selectedChar) || [];
+  const userSamples = loadSamples();
+  const mine = userSamples.map((s, i) => ({ s, i })).filter(({ s }) => s.name === selectedChar);
+
+  // ── Built-in thumbnails ───────────────────────────────────────────
+  if (builtins.length > 0) {
+    const row = document.createElement('div'); row.className = 'samples-section';
+    const labelRow = document.createElement('div'); labelRow.className = 'samples-group-label';
+    const labelSpan = document.createElement('span'); labelSpan.textContent = 'Built-in templates';
+    labelRow.appendChild(labelSpan);
+    if (suppressed.has(selectedChar)) {
+      const restoreBtn = document.createElement('button');
+      restoreBtn.className = 'btn'; restoreBtn.textContent = 'Restore'; restoreBtn.style.fontSize = '10px'; restoreBtn.style.padding = '2px 8px';
+      restoreBtn.addEventListener('click', () => {
+        const s = getSuppressed(); s.delete(selectedChar); saveSuppressed(s);
+        refreshGrid(); refreshCountLabel(); refreshSamplesSection();
+        flash(`Restored built-in for "${selectedChar}"`);
+      });
+      labelRow.appendChild(restoreBtn);
+    }
+    const thumbs = document.createElement('div'); thumbs.className = 'thumbnails';
+    for (const pc of builtins) {
+      const isSuppressed = suppressed.has(selectedChar);
+      const wrap = makeThumb(
+        pc.Points, isSuppressed ? 'builtin suppressed' : 'builtin',
+        isSuppressed ? 'restore' : 'delete',
+        isSuppressed ? 'Restore built-in' : 'Suppress built-in',
+        () => {
+          const s = getSuppressed();
+          if (isSuppressed) s.delete(selectedChar); else s.add(selectedChar);
+          saveSuppressed(s);
+          refreshGrid(); refreshCountLabel(); refreshSamplesSection();
+          flash(isSuppressed ? `Restored built-in for "${selectedChar}"` : `Suppressed built-in for "${selectedChar}"`);
+        }
+      );
+      thumbs.appendChild(wrap);
+    }
+    row.appendChild(labelRow); row.appendChild(thumbs);
+    section.appendChild(row);
+  }
+
+  // ── User sample thumbnails ────────────────────────────────────────
+  if (mine.length > 0) {
+    const row = document.createElement('div'); row.className = 'samples-section';
+    const labelRow = document.createElement('div'); labelRow.className = 'samples-group-label';
+    const labelSpan = document.createElement('span'); labelSpan.textContent = 'Your samples';
+    labelRow.appendChild(labelSpan);
+    const thumbs = document.createElement('div'); thumbs.className = 'thumbnails';
+    for (const { s, i } of mine) {
+      const wrap = makeThumb(s.points, '', 'delete', 'Delete sample', () => {
+        const updated = loadSamples(); updated.splice(i, 1); saveSamples(updated);
+        refreshGrid(); refreshCountLabel(); refreshSamplesSection(); flash('Sample deleted');
+      });
+      thumbs.appendChild(wrap);
+    }
+    row.appendChild(labelRow); row.appendChild(thumbs);
+    section.appendChild(row);
+  }
+}
+
+// ── Status flash ─────────────────────────────────────────────────────────────
+let _ft;
+function flash(msg, ms = 2200) {
+  const el = document.getElementById('status');
+  el.textContent = msg; clearTimeout(_ft);
+  _ft = setTimeout(() => { el.textContent = ''; }, ms);
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+window.showTab = function(tab) {
+  document.getElementById('section-calibrate').hidden = tab !== 'cal';
+  document.getElementById('section-test').hidden = tab !== 'test';
+  document.getElementById('tab-cal').classList.toggle('active', tab === 'cal');
+  document.getElementById('tab-test').classList.toggle('active', tab === 'test');
+  setTimeout(() => { sizeTrainCanvas(); sizeTestCanvas(); }, 0);
+};
+
+// ── Bbox helpers ──────────────────────────────────────────────────────────────
+function wordBBox(word) {  // word = array of clusters
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for (const c of word) { const b=clusterBBox(c); if(b.minX<minX)minX=b.minX; if(b.minY<minY)minY=b.minY; if(b.maxX>maxX)maxX=b.maxX; if(b.maxY>maxY)maxY=b.maxY; }
+  return {minX,minY,maxX,maxY};
+}
+
+// ── Test canvas state ─────────────────────────────────────────────────────────
+let xStrokes = [], xCurPts = null, xDown = false, xTimer = null;
+let _lastClusters = null;    // array of clusters (updates on each stroke-end)
+let _lastWords = null;       // array of word groups
+let _lastCharResults = null; // array of {name} or null, one per cluster (after recognition)
+
+function clearTestCanvas() {
+  xStrokes = []; xCurPts = null; xDown = false;
+  clearTimeout(xTimer); xTimer = null;
+  _lastClusters = null; _lastWords = null; _lastCharResults = null;
+  if (xc.width > 0 && xc.height > 0) { xctx.fillStyle = '#fff'; xctx.fillRect(0, 0, xc.width, xc.height); }
+  setResult(null, null);
+}
+document.getElementById('btn-test-clear').addEventListener('click', clearTestCanvas);
+
+// Redraw: word boxes → char boxes → ink → labels
+function redrawTestWithOverlay() {
+  if (!xc.width || !xc.height) return;
+  xctx.fillStyle = '#fff'; xctx.fillRect(0, 0, xc.width, xc.height);
+  const PAD = 5;
+
+  // Word bounding boxes (amber, solid) — only if 2+ words
+  if (_lastWords?.length > 1) {
+    xctx.save();
+    xctx.strokeStyle = 'rgba(200,140,20,0.65)'; xctx.fillStyle = 'rgba(200,140,20,0.05)';
+    xctx.lineWidth = 1.5; xctx.setLineDash([]);
+    for (const word of _lastWords) {
+      const b = wordBBox(word);
+      xctx.fillRect(b.minX-PAD*2, b.minY-PAD*2, (b.maxX-b.minX)+PAD*4, (b.maxY-b.minY)+PAD*4);
+      xctx.strokeRect(b.minX-PAD*2, b.minY-PAD*2, (b.maxX-b.minX)+PAD*4, (b.maxY-b.minY)+PAD*4);
+    }
+    xctx.restore();
+  }
+
+  // Character bounding boxes (blue, dashed)
+  if (_lastClusters?.length) {
+    xctx.save();
+    xctx.strokeStyle = 'rgba(60,100,230,0.7)'; xctx.lineWidth = 1; xctx.setLineDash([3,3]);
+    for (const c of _lastClusters) {
+      const b = clusterBBox(c);
+      xctx.strokeRect(b.minX-PAD, b.minY-PAD, (b.maxX-b.minX)+PAD*2, (b.maxY-b.minY)+PAD*2);
+    }
+    xctx.setLineDash([]);
+    xctx.restore();
+  }
+
+  // Ink strokes (on top of boxes)
+  xctx.strokeStyle = '#1a2040'; xctx.lineWidth = 3; xctx.lineCap = 'round'; xctx.lineJoin = 'round';
+  for (const {pts} of [...xStrokes, ...(xCurPts ? [{pts:xCurPts}] : [])]) {
+    if (pts.length < 2) continue;
+    xctx.beginPath(); xctx.moveTo(pts[0].x, pts[0].y);
+    for (let i=1;i<pts.length;i++) xctx.lineTo(pts[i].x, pts[i].y);
+    xctx.stroke();
+  }
+
+  // Character labels above each cluster box (after recognition)
+  if (_lastClusters?.length && _lastCharResults) {
+    xctx.save();
+    xctx.font = 'bold 12px monospace'; xctx.textAlign = 'center'; xctx.textBaseline = 'bottom';
+    for (let i = 0; i < _lastClusters.length; i++) {
+      const res = _lastCharResults[i];
+      if (!res) continue;
+      const b = clusterBBox(_lastClusters[i]);
+      const cx = (b.minX + b.maxX) / 2;
+      const labelY = b.minY - PAD - 2;
+      const lw = xctx.measureText(res.name).width;
+      // pill background
+      xctx.fillStyle = 'rgba(30,55,210,0.85)';
+      const ph = 14, pw = lw + 8, pr = 3;
+      const px = cx - pw/2, py = labelY - ph + 1;
+      xctx.beginPath();
+      if (xctx.roundRect) { xctx.roundRect(px,py,pw,ph,pr); } else { xctx.rect(px,py,pw,ph); }
+      xctx.fill();
+      xctx.fillStyle = '#fff';
+      xctx.fillText(res.name, cx, labelY);
+    }
+    xctx.restore();
+  }
+}
+
+xc.addEventListener('pointerdown', e => {
+  xDown = true; xc.setPointerCapture(e.pointerId);
+  clearTimeout(xTimer); xTimer = null;
+  xCurPts = [canvasXY(e, xc)]; redrawTestWithOverlay();
+});
+xc.addEventListener('pointermove', e => {
+  if (!xDown) return;
+  const p = canvasXY(e, xc), last = xCurPts[xCurPts.length-1];
+  if ((p.x-last.x)**2 + (p.y-last.y)**2 >= 4) { xCurPts.push(p); redrawTestWithOverlay(); }
+});
+xc.addEventListener('pointerup', () => {
+  if (!xDown) return; xDown = false;
+  if (xCurPts?.length) xStrokes.push({pts: xCurPts});
+  xCurPts = null;
+  // Recompute segmentation immediately so boxes appear before recognition fires
+  _lastClusters = segmentStrokes(xStrokes);
+  _lastWords = segmentWords(_lastClusters);
+  _lastCharResults = null;
+  redrawTestWithOverlay();
+  clearTimeout(xTimer); xTimer = setTimeout(runRecognition, 1000);
+});
+xc.addEventListener('pointercancel', () => { xDown = false; xCurPts = null; });
+
+// ── Recognition ───────────────────────────────────────────────────────────────
+function runRecognition() {
+  if (!xStrokes.length) return;
+  const r = buildRecognizer();
+  const tr = new TrajectoryRecognizer();
+  _lastClusters = segmentStrokes(xStrokes);
+  _lastWords = segmentWords(_lastClusters);
+  _lastCharResults = new Array(_lastClusters.length).fill(null);
+  const matchLines = [];
+
+  // Per word: letters (and symbols) unless the word starts with #, then digits.
+  let clusterIndex = 0;
+  const wordStrings = _lastWords.map(wordClusters => {
+    const names = recognizeWordGlyphs(wordClusters, (cluster, allow) => {
+      const i = clusterIndex++;
+      const pts = []; let sid = 1;
+      for (const s of cluster) { for (const p of s.pts) pts.push(new Point(p.x,p.y,sid)); sid++; }
+      if (pts.length < 2) return null;
+      const rawPts = pts.map(p => ({ x: p.X, y: p.Y, id: p.ID }));
+      const qTop = r.RecognizeTopK(pts);
+      const trajTop = tr.RecognizeTopK(rawPts);
+      const name = fuseAllowed(qTop, trajTop, tr.distinctCountMatching(allow), allow);
+      const shown = (name && name !== 'No match.') ? name : null;
+      if (shown) _lastCharResults[i] = { name: shown };
+      const qLine = qTop.slice(0,3).map(m=>`Q:${m.Name}(${(m.Score||0).toFixed(2)})`).join(' ');
+      const tLine = trajTop.slice(0,3).map(m=>`T:${m.Name}(${(m.Score||0).toFixed(2)})`).join('');
+      matchLines.push(`[${i+1}] → ${name}  ${qLine}  ${tLine || '(no traj)'}`);
+      return shown;
+    });
+    return names.map(n => n ? glyphChar(n) : '?').join('');
+  });
+
+  redrawTestWithOverlay();
+  setResult(wordStrings.join(' '), matchLines);
+}
+
+function setResult(text, matchLines) {
+  const el = document.getElementById('test-result-text');
+  const ml = document.getElementById('test-matches');
+  if (text == null) {
+    el.textContent = 'write something above…'; el.className = 'placeholder'; ml.textContent = '';
+  } else {
+    el.textContent = text || '(no match)'; el.className = '';
+    ml.textContent = matchLines ? matchLines.join('\n') : '';
+  }
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+refreshGrid();
+</script>
+</body>
+</html>

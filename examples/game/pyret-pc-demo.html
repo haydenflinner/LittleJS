@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pyret PC Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: monospace;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h3>🎮 Pyret PC Demo</h3>
+        <p>Double-click a PC to run its Pyret program!</p>
+        <p>ESC-ESC to exit fullscreen</p>
+        <ul>
+            <li><strong>COUNTER</strong> - UP/DOWN to count</li>
+            <li><strong>SPINNER</strong> - Rotating circle</li>
+            <li><strong>CLICKER</strong> - Click to increment</li>
+            <li><strong>PONG</strong> - UP/DOWN to move paddle</li>
+        </ul>
+    </div>
+
+    <script type="module">
+        import * as LJS from '../../dist/littlejs.esm.js';
+        import { PCObject, updateActiveMinigame } from './minigameSystem.js';
+        import { PyretMinigame, PyretPrograms } from './pyretMinigame.js';
+
+        // Make LittleJS global for minigame system
+        window.LJS = LJS;
+
+        // Game state
+        const pcs = [];
+
+        function gameInit() {
+            // Set up camera
+            LJS.setCameraPos(LJS.vec2(0, 0));
+            LJS.setCameraScale(32);
+
+            // Create Pyret PCs
+            const programs = [
+                { name: 'COUNTER', code: PyretPrograms.counter, pos: LJS.vec2(-4, 0) },
+                { name: 'SPINNER', code: PyretPrograms.spinner, pos: LJS.vec2(-1, 0) },
+                { name: 'CLICKER', code: PyretPrograms.clicker, pos: LJS.vec2(2, 0) },
+                { name: 'PONG', code: PyretPrograms.pong, pos: LJS.vec2(5, 0) }
+            ];
+
+            programs.forEach(({ name, code, pos }) => {
+                const minigame = new PyretMinigame(code);
+                const pc = new PCObject(pos, minigame);
+                pc.name = name;
+                pcs.push(pc);
+            });
+
+            console.log('Created', pcs.length, 'Pyret PCs');
+        }
+
+        function gameUpdate() {
+            // Update active minigame
+            updateActiveMinigame();
+        }
+
+        function gameUpdatePost() {
+            // Nothing needed here
+        }
+
+        function gameRender() {
+            // Draw ground
+            LJS.drawRect(LJS.vec2(0, -1), LJS.vec2(20, 1), LJS.rgb(0.3, 0.3, 0.3));
+        }
+
+        function gameRenderPost() {
+            // Draw PC labels
+            if (window.activeMinigame) return; // Don't draw labels when fullscreen
+
+            pcs.forEach(pc => {
+                const screenPos = LJS.worldToScreen(pc.pos.add(LJS.vec2(0, 1.5)));
+                LJS.drawTextScreen(
+                    pc.name,
+                    screenPos,
+                    32,
+                    LJS.rgb(1, 1, 1),
+                    0,
+                    undefined,
+                    'center'
+                );
+            });
+        }
+
+        // Start LittleJS
+        LJS.engineInit(
+            gameInit,
+            gameUpdate,
+            gameUpdatePost,
+            gameRender,
+            gameRenderPost
+        );
+    </script>
+
+    <h2 style="position: absolute; bottom: 20px; left: 20px; color: #888;">
+        🐍 Pyret + LittleJS Integration
+    </h2>
+</body>
+</html>

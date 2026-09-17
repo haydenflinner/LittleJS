@@ -1,0 +1,75 @@
+// Combinational Project 01 + 02 chips in Mimas.
+// No loops. match on Bit is a mux; calls are nested Places.
+// let names a wire; tuple .0/.1 (or let (sum, carry) =) select out-ports.
+enum Bit { Lo, Hi }
+
+fn nand(a: Bit, b: Bit) -> Bit {
+    match a {
+        Bit::Lo => Bit::Hi,
+        Bit::Hi => match b {
+            Bit::Lo => Bit::Hi,
+            Bit::Hi => Bit::Lo,
+        },
+    }
+}
+
+fn not(in: Bit) -> Bit { nand(in, in) }
+
+fn and(a: Bit, b: Bit) -> Bit { not(nand(a, b)) }
+
+fn or(a: Bit, b: Bit) -> Bit { nand(not(a), not(b)) }
+
+fn xor(a: Bit, b: Bit) -> Bit {
+    or(and(a, not(b)), and(not(a), b))
+}
+
+fn mux(sel: Bit, a: Bit, b: Bit) -> Bit {
+    match sel {
+        Bit::Lo => a,
+        Bit::Hi => b,
+    }
+}
+
+fn dmux(in: Bit, sel: Bit) -> (Bit, Bit) {
+    match sel {
+        Bit::Lo => (in, Bit::Lo),
+        Bit::Hi => (Bit::Lo, in),
+    }
+}
+
+fn mux4(sel0: Bit, sel1: Bit, a: Bit, b: Bit, c: Bit, d: Bit) -> Bit {
+    mux(sel1, mux(sel0, a, b), mux(sel0, c, d))
+}
+
+fn half_adder(a: Bit, b: Bit) -> (Bit, Bit) {
+    (xor(a, b), and(a, b))
+}
+
+fn full_adder(a: Bit, b: Bit, c: Bit) -> (Bit, Bit) {
+    let (ab_sum, ab_carry) = half_adder(a, b);
+    let (sum, c_carry) = half_adder(ab_sum, c);
+    (sum, or(ab_carry, c_carry))
+}
+
+fn add4(a0: Bit, a1: Bit, a2: Bit, a3: Bit, b0: Bit, b1: Bit, b2: Bit, b3: Bit) -> (Bit, Bit, Bit, Bit) {
+    let (s0, c0) = half_adder(a0, b0);
+    let (s1, c1) = full_adder(a1, b1, c0);
+    let (s2, c2) = full_adder(a2, b2, c1);
+    let (s3, c3) = full_adder(a3, b3, c2);
+    (s0, s1, s2, s3)
+}
+
+fn inc4(a0: Bit, a1: Bit, a2: Bit, a3: Bit) -> (Bit, Bit, Bit, Bit) {
+    add4(a0, a1, a2, a3, Bit::Hi, Bit::Lo, Bit::Lo, Bit::Lo)
+}
+
+fn alu1(x: Bit, y: Bit, zx: Bit, nx: Bit, zy: Bit, ny: Bit, f: Bit, no: Bit) -> Bit {
+    let x0 = mux(zx, x, Bit::Lo);
+    let x1 = mux(nx, x0, not(x0));
+    let y0 = mux(zy, y, Bit::Lo);
+    let y1 = mux(ny, y0, not(y0));
+    let (sum, c_out) = full_adder(x1, y1, Bit::Lo);
+    let andxy = and(x1, y1);
+    let out0 = mux(f, andxy, sum);
+    mux(no, out0, not(out0))
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MyPaint Brushes - Pressure Sensitive Drawing</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: monospace;
+            touch-action: none; /* Prevent touch gestures */
+        }
+        #info {
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        #canvas-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 8px;
+            position: relative;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 8px;
+            touch-action: none;
+        }
+        button {
+            padding: 12px 24px;
+            background: #0e639c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        .warning {
+            background: rgba(255, 165, 0, 0.2);
+            border: 2px solid orange;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid lime;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h1>🎨 MyPaint Brushes - Pressure Sensitive</h1>
+        <p><strong>Natural digital painting with stylus support!</strong></p>
+
+        <div id="pressure-status"></div>
+
+        <h3>Features:</h3>
+        <ul>
+            <li><strong>Pressure sensitivity</strong> - Size and opacity respond to pen pressure</li>
+            <li><strong>Tilt support</strong> - Brush angle follows stylus tilt</li>
+            <li><strong>MyPaint engine</strong> - Industry-standard brush dynamics</li>
+            <li><strong>Classic brushes</strong> - Pen, pencil, marker, ink, charcoal</li>
+        </ul>
+
+        <h3>Requirements:</h3>
+        <ul>
+            <li>Works best with a <strong>stylus/pen tablet</strong> (Wacom, Apple Pencil, Surface Pen, etc.)</li>
+            <li>Also works with mouse (simulated pressure)</li>
+            <li>Pointer Events API support (all modern browsers)</li>
+        </ul>
+
+        <button onclick="startDrawing()">Start Drawing</button>
+        <button onclick="clearCanvas()">Clear</button>
+        <button onclick="toggleBrushPicker()">Select Brush</button>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="drawing-canvas" width="1920" height="1080"></canvas>
+    </div>
+
+    <script type="module">
+        import { PressureSensitiveDrawing, createMyPaintBrushSelector } from './pressureSensitiveDrawing.js';
+
+        let drawing = null;
+        let brushSelector = null;
+
+        window.startDrawing = function() {
+            const canvas = document.getElementById('drawing-canvas');
+            const container = document.getElementById('canvas-container');
+
+            if (!drawing) {
+                drawing = new PressureSensitiveDrawing(canvas, () => {
+                    console.log('Drawing changed');
+                });
+
+                // Create brush selector
+                brushSelector = createMyPaintBrushSelector(drawing, container);
+
+                // Detect pressure support
+                detectPressureSupport();
+            }
+
+            brushSelector.style.display = 'block';
+        };
+
+        window.clearCanvas = function() {
+            if (drawing) {
+                drawing.clear();
+            }
+        };
+
+        window.toggleBrushPicker = function() {
+            if (brushSelector) {
+                brushSelector.style.display =
+                    brushSelector.style.display === 'none' ? 'block' : 'none';
+            } else {
+                startDrawing();
+            }
+        };
+
+        function detectPressureSupport() {
+            const statusDiv = document.getElementById('pressure-status');
+
+            // Listen for first pointer event to detect capabilities
+            let detected = false;
+            document.addEventListener('pointerdown', function checkPressure(e) {
+                if (detected) return;
+                detected = true;
+
+                const isPen = e.pointerType === 'pen';
+                const hasPressure = e.pressure !== undefined && e.pressure !== 0.5;
+                const hasTilt = (e.tiltX !== undefined && e.tiltX !== 0) ||
+                               (e.tiltY !== undefined && e.tiltY !== 0);
+
+                let status = '<div class="';
+                if (isPen && hasPressure) {
+                    status += 'success';
+                    status += '"><strong>✓ Stylus detected!</strong><br>';
+                    status += 'Pressure: ' + e.pressure.toFixed(3) + '<br>';
+                    if (hasTilt) {
+                        status += 'Tilt: X=' + e.tiltX + '° Y=' + e.tiltY + '°<br>';
+                    }
+                    status += 'Full pressure-sensitive drawing enabled!</div>';
+                } else if (isPen) {
+                    status += 'warning';
+                    status += '"><strong>⚠ Stylus detected, but no pressure</strong><br>';
+                    status += 'Your device may not support pressure sensitivity.<br>';
+                    status += 'Drawing will work with simulated pressure.</div>';
+                } else {
+                    status += 'warning';
+                    status += '"><strong>ℹ Mouse detected</strong><br>';
+                    status += 'For best results, use a stylus/pen tablet.<br>';
+                    status += 'Drawing will work with simulated pressure (50%).</div>';
+                }
+
+                statusDiv.innerHTML = status;
+            });
+        }
+
+        // Auto-start
+        window.addEventListener('load', () => {
+            setTimeout(startDrawing, 500);
+        });
+    </script>
+</body>
+</html>

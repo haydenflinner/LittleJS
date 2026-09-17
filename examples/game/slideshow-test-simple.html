@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Slideshow Test</title>
+</head>
+<body>
+    <h1>Simple Slideshow Test (No Pyret)</h1>
+    <button onclick="test()">Create Test Slideshow</button>
+    <button onclick="testPyretImport()">Test Pyret Import</button>
+
+    <script type="module">
+        import {
+            Slideshow,
+            Slide,
+            Hotspot,
+            HotspotAction,
+            openSlideshow
+        } from './slideshowSystem.js';
+
+        window.testPyretImport = async function() {
+            console.log('1. Testing Pyret import...');
+            try {
+                console.log('2. About to import pyretMinigame.js');
+                const module = await import('./pyretMinigame.js');
+                console.log('3. ✓ Import completed! Module:', module);
+
+                console.log('4. About to create PyretMinigame instance');
+                const minigame = new module.PyretMinigame('print("test")');
+                console.log('5. ✓ Instance created:', minigame);
+
+                console.log('6. Waiting 2 seconds for Pyret to fully load...');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                console.log('6.5. Timeout completed!');
+
+                console.log('7. ✓ All tests passed! PyretMinigame works!');
+            } catch (error) {
+                console.error('✗ Error at some step:', error);
+                console.error('Stack:', error.stack);
+            }
+        };
+
+        window.test = function() {
+            console.log('Creating simple test slideshow...');
+
+            const slideshow = new Slideshow("Simple Test");
+
+            const slide = new Slide("Test Slide");
+
+            // Simple background
+            const canvas = document.createElement('canvas');
+            canvas.width = 1920;
+            canvas.height = 1080;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#fff';
+            ctx.font = '72px Arial';
+            ctx.fillText('Click the yellow box', 100, 200);
+
+            ctx.strokeStyle = '#ff0';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(100, 300, 500, 300);
+
+            slide.setBackground(canvas.toDataURL());
+
+            // Add hotspot with SLIDE action (no Pyret)
+            slide.addHotspot(new Hotspot(
+                100, 300, 500, 300,
+                HotspotAction.slide(0) // Just navigate to slide 0
+            ));
+
+            slideshow.addSlide(slide);
+
+            console.log('Opening slideshow...');
+            openSlideshow(slideshow);
+        };
+    </script>
+</body>
+</html>

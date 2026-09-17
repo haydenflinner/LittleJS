@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pyret Test - Can We Run It?</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        #status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .loading { background: #3a3a00; color: #ffff00; }
+        .success { background: #003a00; color: #00ff00; }
+        .error { background: #3a0000; color: #ff0000; }
+        pre {
+            background: #2d2d2d;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        button:hover { background: #1177bb; }
+    </style>
+</head>
+<body>
+    <h1>🔬 Pyret Runtime Test</h1>
+
+    <div id="status" class="loading">
+        Loading Pyret compiler... (this may take a moment, it's 27MB)
+    </div>
+
+    <h2>Status:</h2>
+    <pre id="log"></pre>
+
+    <h2>Output:</h2>
+    <pre id="output"></pre>
+
+    <h2>Errors:</h2>
+    <pre id="errors"></pre>
+
+    <h2>Test Programs:</h2>
+    <button onclick="testHelloWorld()">Test 1: Hello World</button>
+    <button onclick="testMath()">Test 2: Math</button>
+    <button onclick="testData()">Test 3: Data Definitions</button>
+    <button onclick="testReactor()">Test 4: Reactor (if available)</button>
+
+    <script>
+        const log = msg => {
+            document.getElementById('log').textContent += msg + '\n';
+            console.log(msg);
+        };
+
+        const stdout = { write: s => {
+            document.getElementById('output').textContent += s;
+            console.log('[STDOUT]', s);
+        }};
+
+        const stderr = { write: s => {
+            document.getElementById('errors').textContent += s;
+            console.error('[STDERR]', s);
+        }};
+
+        // Mock process object for Pyret
+        window.process = {
+            stdout: stdout,
+            stderr: stderr,
+            argv: [],
+            exit: (code) => {
+                log('Process exit: ' + code);
+                if (code !== 0) throw new Error('Program exited with code: ' + code);
+            }
+        };
+
+        // Try to load Pyret
+        log('Attempting to load Pyret runtime...');
+        log('Looking for: ../../pyret-lang/build/phase0/pyret.jarr');
+
+        // Check if file exists first
+        fetch('../../pyret-lang/build/phase0/pyret.jarr')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Pyret not found. Have you built it? Run: cd pyret-lang && make');
+                }
+                log('✓ Pyret file found, loading...');
+
+                // Create script tag to load it
+                const script = document.createElement('script');
+                script.src = '../../pyret-lang/build/phase0/pyret.jarr';
+                script.onload = () => {
+                    log('✓ Pyret loaded successfully!');
+                    document.getElementById('status').className = 'success';
+                    document.getElementById('status').textContent = '✓ Pyret runtime loaded! Ready to test.';
+
+                    // Check what we have
+                    log('Available globals: ' + Object.keys(window).filter(k => k.toLowerCase().includes('pyret')));
+                };
+                script.onerror = (err) => {
+                    log('✗ Failed to load Pyret: ' + err);
+                    document.getElementById('status').className = 'error';
+                    document.getElementById('status').textContent = '✗ Failed to load Pyret';
+                };
+                document.head.appendChild(script);
+            })
+            .catch(err => {
+                log('✗ Error: ' + err.message);
+                document.getElementById('status').className = 'error';
+                document.getElementById('status').textContent = '✗ ' + err.message;
+                log('');
+                log('To build Pyret:');
+                log('  cd pyret-lang');
+                log('  npm install');
+                log('  make');
+            });
+
+        // Test functions (will be called by buttons)
+        function testHelloWorld() {
+            log('\n=== TEST: Hello World ===');
+            try {
+                // Try to execute Pyret code
+                // This is a placeholder - actual API depends on what pyret.jarr exposes
+                log('Looking for Pyret API...');
+                log('window.pyret = ' + (typeof window.pyret));
+                log('window.runtime = ' + (typeof window.runtime));
+
+                // For now, just log what's available
+                const pyretGlobals = Object.keys(window).filter(k =>
+                    k.toLowerCase().includes('pyret') ||
+                    k.toLowerCase().includes('runtime')
+                );
+                log('Pyret-related globals: ' + pyretGlobals.join(', '));
+
+            } catch (err) {
+                log('Error: ' + err.message);
+            }
+        }
+
+        function testMath() {
+            log('\n=== TEST: Math ===');
+            log('2 + 2 = ...');
+            // Placeholder
+        }
+
+        function testData() {
+            log('\n=== TEST: Data Definitions ===');
+            // Placeholder
+        }
+
+        function testReactor() {
+            log('\n=== TEST: Reactor ===');
+            // Placeholder
+        }
+    </script>
+
+    <hr>
+    <h2>📖 What This Tests:</h2>
+    <ol>
+        <li>Can we load the 27MB pyret.jarr file?</li>
+        <li>Does it expose an API we can call?</li>
+        <li>Can we compile simple Pyret code?</li>
+        <li>Can we execute it?</li>
+    </ol>
+
+    <h2>🔧 If It Doesn't Work:</h2>
+    <pre>
+# Build Pyret first:
+cd ../../pyret-lang
+npm install
+make
+
+# Then open this file:
+python3 -m http.server 8004
+# Navigate to: http://localhost:8004/examples/game/pyret-test.html
+    </pre>
+</body>
+</html>

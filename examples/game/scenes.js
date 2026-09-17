@@ -21,6 +21,7 @@
 import * as LJS from '../../dist/littlejs.esm.js';
 import * as GameObjects from './gameObjects.js';
 import * as Game from './game.js';
+import * as EvalWorld from './evalWorld.js';
 const {vec2} = LJS;
 
 export let scene, sceneName;
@@ -183,5 +184,10 @@ export function loadScene(_scene)
         sceneName = 'Softbodies';
         for (let i=3;i--;)
             new GameObjects.SoftBodyObject(vec2(20, 3+i*7), vec2(6-i), vec2(9-i), LJS.randColor());
+    }
+    if (scene == 11)
+    {
+        sceneName = 'Eval World';
+        EvalWorld.initEvalWorldScene();
     }
 }

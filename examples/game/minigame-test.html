@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LittleJS Minigame System Demo</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: monospace;
+            color: white;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h3>Minigame System Demo</h3>
+        <p>🖱️ Use WASD or Arrow Keys to move</p>
+        <p>🖱️ Double-click on a PC screen to play fullscreen</p>
+        <p>⌨️ Double-tap ESC to exit minigame</p>
+        <p><strong>Tetris:</strong> ←→ move, ↑/X rotate, Space drop</p>
+        <p><strong>Pong:</strong> W/S (left), ↑/↓ (right)</p>
+    </div>
+
+    <script type="module">
+        import * as LJS from '../../dist/littlejs.esm.js';
+        import { PCObject, TetrisGame, PongGame, updateActiveMinigame } from './minigameSystem.js';
+        import { StyledPCObject } from './minigameDemo.js';
+
+        const {vec2, rgb, setCameraPos, setCameraScale} = LJS;
+
+        // Game state
+        let player;
+        let tetrisPC, pongPC;
+
+        // Game initialization
+        function gameInit() {
+            // Set up camera
+            setCameraPos(vec2(0, 5));
+            setCameraScale(32);
+
+            // Create ground
+            for (let x = -20; x <= 20; x++) {
+                const tile = new LJS.EngineObject(vec2(x, -2), vec2(1, 1));
+                tile.color = rgb(0.3, 0.3, 0.3);
+                tile.mass = 0; // Static
+                tile.collideTiles = true;
+                tile.isSolid = true;
+            }
+
+            // Create player
+            player = new LJS.EngineObject(vec2(0, 2), vec2(0.8, 1.5));
+            player.color = rgb(0.2, 0.6, 1);
+            player.mass = 1;
+            player.collideTiles = true;
+            player.collideSolidObjects = true;
+            player.friction = 0.1;
+
+            // Create PC objects with minigames
+            tetrisPC = new StyledPCObject(
+                vec2(-6, 0),
+                new TetrisGame()
+            );
+
+            pongPC = new StyledPCObject(
+                vec2(6, 0),
+                new PongGame()
+            );
+
+            console.log('Game initialized! Double-click PC screens to play.');
+        }
+
+        // Game update
+        function gameUpdate() {
+            if (!player || !player.pos) return;
+
+            // Simple player movement
+            const speed = 0.15;
+            const moveInput = vec2(0, 0);
+
+            if (LJS.keyIsDown('ArrowRight') || LJS.keyIsDown('KeyD')) {
+                moveInput.x = 1;
+            }
+            if (LJS.keyIsDown('ArrowLeft') || LJS.keyIsDown('KeyA')) {
+                moveInput.x = -1;
+            }
+            if (LJS.keyIsDown('ArrowUp') || LJS.keyIsDown('KeyW')) {
+                // Jump if on ground
+                if (player.groundObject) {
+                    player.velocity.y = 0.3;
+                }
+            }
+
+            player.velocity.x = moveInput.x * speed;
+
+            // Update camera to follow player
+            const cameraTarget = player.pos.add(vec2(0, 2));
+            const currentCam = LJS.cameraPos;
+            const lerpSpeed = 0.1;
+            setCameraPos(currentCam.lerp(cameraTarget, lerpSpeed));
+        }
+
+        // Game update post (for UI)
+        function gameUpdatePost() {
+            // Update active minigame even when main game is paused
+            updateActiveMinigame();
+        }
+
+        // Game render
+        function gameRender() {
+            // Draw sky
+            LJS.drawRect(LJS.cameraPos, vec2(100, 100), rgb(0.4, 0.6, 0.9), undefined, true);
+        }
+
+        // Game render post (for UI)
+        function gameRenderPost() {
+            // Don't draw labels when any minigame is fullscreen
+            const anyActive = (tetrisPC && tetrisPC.minigame.active) || (pongPC && pongPC.minigame.active);
+            if (anyActive) return;
+
+            // Labels above PCs
+            if (tetrisPC && !tetrisPC.destroyed) {
+                const screenPos = tetrisPC.pos.add(vec2(0, 2));
+                LJS.drawText('TETRIS', screenPos, 0.4, LJS.WHITE, 2, LJS.BLACK, undefined, 'center');
+            }
+            if (pongPC && !pongPC.destroyed) {
+                const screenPos = pongPC.pos.add(vec2(0, 2));
+                LJS.drawText('PONG', screenPos, 0.4, LJS.WHITE, 2, LJS.BLACK, undefined, 'center');
+            }
+        }
+
+        // Start the engine
+        LJS.engineInit(
+            gameInit,
+            gameUpdate,
+            gameUpdatePost,
+            gameRender,
+            gameRenderPost,
+            []
+        );
+    </script>
+</body>
+</html>

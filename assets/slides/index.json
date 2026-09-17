@@ -1,0 +1,34 @@
+{
+  "title": "assets",
+  "items": [
+    {
+      "path": "/assets/game-intro-guide.pdf",
+      "kind": "pdf",
+      "label": "game-intro-guide.pdf"
+    },
+    {
+      "path": "/assets/slides/handwrite/01-one-word.png",
+      "kind": "image",
+      "label": "slides/handwrite/01-one-word.png",
+      "caption": "One word — glyph gaps under 60px stay one token (`gate)"
+    },
+    {
+      "path": "/assets/slides/handwrite/02-two-words.png",
+      "kind": "image",
+      "label": "slides/handwrite/02-two-words.png",
+      "caption": "Two words — a 60px space starts the next token"
+    },
+    {
+      "path": "/assets/slides/handwrite/03-triangle.png",
+      "kind": "image",
+      "label": "slides/handwrite/03-triangle.png",
+      "caption": "Closed triangle is one glyph / one word"
+    },
+    {
+      "path": "/assets/slides/handwrite/04-eval-world-prism.png",
+      "kind": "image",
+      "label": "slides/handwrite/04-eval-world-prism.png",
+      "caption": "That triangle spawns a prism in Eval World"
+    }
+  ]
+}

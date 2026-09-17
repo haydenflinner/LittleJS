@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Calibrate — Handwriting</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3e;
+      --text: #e8eaf0; --muted: #6b7280;
+      --accent: #4f6ef7; --amber: #f59e0b; --green: #22c55e; --red: #ef4444;
+    }
+    html, body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100dvh; }
+
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 17px; font-weight: 600; }
+    header a { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 13px; }
+    header a:hover { color: var(--text); }
+
+    .ex-bar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+    .ex-bar label { font-size: 12px; color: var(--muted); }
+    .ex-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+    .nav-group { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    #prompt-counter { font-size: 12px; color: var(--muted); min-width: 60px; text-align: center; }
+
+    .ref-section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .section-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .ref-chars { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .ref-ch { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 40px; border: 1px solid var(--border); border-radius: 5px; font-family: monospace; font-size: 22px; padding: 0 5px; background: var(--surface); }
+    .ref-sp { min-width: 18px; }
+    #custom-input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 20px; font-family: monospace; width: 100%; }
+
+    .canvas-section { padding: 10px 16px; }
+    #canvas-wrap { background: white; border-radius: 8px; overflow: hidden; }
+    #draw-canvas { display: block; width: 100%; cursor: crosshair; touch-action: none; }
+    .canvas-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    #detect-status { font-size: 13px; color: var(--muted); }
+    #detect-status.ok  { color: var(--green); }
+    #detect-status.warn { color: var(--amber); }
+    #merge-log { font: 12px monospace; padding: 4px 16px 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    #merge-log .ml-merge { color: #ef4444; }
+    #merge-log .ml-split { color: #22c55e; }
+
+    .align-section { padding: 10px 16px; }
+    #alignment-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .a-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .a-lbl { font-size: 11px; font-family: monospace; background: var(--surface); border: 1.5px solid var(--border); border-radius: 3px; padding: 1px 5px; min-width: 22px; text-align: center; }
+    .a-cell.matched .a-lbl { border-color: var(--accent); color: var(--accent); }
+    .a-cell.extra .a-lbl   { border-color: var(--amber); color: var(--amber); }
+    .a-cell.missing .a-lbl { border-color: var(--red); color: var(--red); }
+    .a-thumb { width: 54px; height: 54px; border-radius: 5px; border: 1.5px solid var(--border); background: white; display: block; }
+    .a-cell.extra .a-thumb  { border-color: var(--amber); }
+    .a-cell.missing .a-thumb { border-color: var(--red); background: rgba(239,68,68,.07); }
+
+    .stats-section { padding: 10px 16px 16px; }
+    #char-stats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .stat-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-family: monospace; border: 1px solid var(--border); }
+    .stat-badge.none  { color: var(--red);   border-color: var(--red);   opacity: .6; }
+    .stat-badge.low   { color: var(--amber);  border-color: var(--amber); }
+    .stat-badge.good  { color: var(--green);  border-color: var(--green); }
+
+    .save-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); position: sticky; bottom: 0; background: var(--bg); }
+    #save-msg { font-size: 12px; color: var(--muted); }
+    #save-msg.ok { color: var(--green); }
+
+    button { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: .38; cursor: default; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 8px 20px; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:18px">✍</span>
+  <h1>Bulk Calibrate</h1>
+  <a href="calibrate.html">← Calibrate</a>
+</header>
+
+<div class="ex-bar">
+  <label>Exercise:</label>
+  <select id="exercise-select"></select>
+  <div class="nav-group">
+    <button id="btn-prev">‹</button>
+    <span id="prompt-counter">— / —</span>
+    <button id="btn-next">›</button>
+  </div>
+</div>
+
+<div class="ref-section">
+  <div class="section-label">Copy this text</div>
+  <div id="reference-display"></div>
+</div>
+
+<div class="canvas-section">
+  <div class="section-label">Draw here — recognizes after 1 s idle</div>
+  <div id="canvas-wrap"><canvas id="draw-canvas"></canvas></div>
+  <div class="canvas-row">
+    <button id="btn-clear">Clear</button>
+    <span id="detect-status">—</span>
+  </div>
+  <div id="merge-log"></div>
+</div>
+
+<div class="align-section">
+  <div class="section-label">Alignment</div>
+  <div id="alignment-grid"></div>
+</div>
+
+<div class="save-bar">
+  <button class="btn-primary" id="btn-save" disabled>Save &amp; Next</button>
+  <button id="btn-save-only" disabled>Save only</button>
+  <span id="save-msg"></span>
+</div>
+
+<div class="stats-section">
+  <div class="section-label">Training data — samples per character</div>
+  <div id="char-stats"></div>
+</div>
+
+<script type="module">
+import { segmentStrokes, segmentStrokesDebug, convexHull, HW_GAP } from './segmentation.js';
+import { loadSamples, saveSamples } from './gestureStore.js';
+// ── Exercises ──────────────────────────────────────────────────────────────────
+const EXERCISES = [
+  {
+    name: 'Digits 0–9',
+    prompts: [
+      '0 1 2 3 4',
+      '5 6 7 8 9',
+      '0 1 2 3 4',
+      '5 6 7 8 9',
+      '0 1 2 3 4',
+      '5 6 7 8 9',
+    ],
+  },
+  {
+    name: 'Digits — flowing',
+    prompts: [
+      '012 345 678 9',
+      '987 654 321 0',
+      '012 345 678 9',
+      '987 654 321 0',
+      '012 345 678 9',
+      '987 654 321 0',
+    ],
+  },
+  {
+    name: 'Lowercase a–z',
+    prompts: [
+      'the quick',
+      'brown fox',
+      'jumped over',
+      'the lazy dog',
+      'the quick',
+      'brown fox',
+      'jumped over',
+      'the lazy dog',
+      'the quick',
+      'brown fox',
+      'jumped over',
+      'the lazy dog',
+    ],
+  },
+  {
+    name: 'Uppercase A–Z',
+    prompts: [
+      'THE QUICK',
+      'BROWN FOX',
+      'JUMPED OVER',
+      'THE LAZY DOG',
+      'THE QUICK',
+      'BROWN FOX',
+      'JUMPED OVER',
+      'THE LAZY DOG',
+      'THE QUICK',
+      'BROWN FOX',
+      'JUMPED OVER',
+      'THE LAZY DOG',
+    ],
+  },
+  {
+    name: 'Custom',
+    custom: true,
+    prompts: [''],
+  },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let exIdx = 0, promptIdx = 0;
+let strokes = [], curPts = null, isDown = false;
+let timer = null, lastClusters = null, expectedChars = [];
+
+// ── DOM ───────────────────────────────────────────────────────────────────────
+const exSel        = document.getElementById('exercise-select');
+const promptCtr    = document.getElementById('prompt-counter');
+const refDisplay   = document.getElementById('reference-display');
+const alignGrid    = document.getElementById('alignment-grid');
+const detectStatus = document.getElementById('detect-status');
+const mergeLogEl   = document.getElementById('merge-log');
+const saveMsg      = document.getElementById('save-msg');
+const btnSave      = document.getElementById('btn-save');
+const btnSaveOnly  = document.getElementById('btn-save-only');
+const btnClear     = document.getElementById('btn-clear');
+const btnPrev      = document.getElementById('btn-prev');
+const btnNext      = document.getElementById('btn-next');
+const canvas       = document.getElementById('draw-canvas');
+const ctx          = canvas.getContext('2d');
+const canvasWrap   = document.getElementById('canvas-wrap');
+const charStats    = document.getElementById('char-stats');
+
+// ── Canvas sizing ─────────────────────────────────────────────────────────────
+new ResizeObserver(() => {
+  const w = canvasWrap.clientWidth;
+  const h = Math.round(w * 0.30);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+    redraw();
+  }
+}).observe(canvasWrap);
+
+// ── Exercise selector ─────────────────────────────────────────────────────────
+EXERCISES.forEach((ex, i) => {
+  const o = document.createElement('option');
+  o.value = i; o.textContent = ex.name;
+  exSel.appendChild(o);
+});
+exSel.addEventListener('change', () => { exIdx = +exSel.value; promptIdx = 0; onPromptChange(); });
+btnPrev.addEventListener('click', () => { if (promptIdx > 0) { promptIdx--; onPromptChange(); } });
+btnNext.addEventListener('click', () => {
+  const ex = EXERCISES[exIdx];
+  if (!ex.custom && promptIdx < ex.prompts.length - 1) { promptIdx++; onPromptChange(); }
+});
+
+function currentPrompt() {
+  const ex = EXERCISES[exIdx];
+  return ex.custom ? (ex.prompts[0] || '') : (ex.prompts[promptIdx] || '');
+}
+
+function onPromptChange() {
+  const ex = EXERCISES[exIdx];
+  promptCtr.textContent = ex.custom ? '—' : `${promptIdx + 1} / ${ex.prompts.length}`;
+  btnPrev.disabled = promptIdx === 0;
+  btnNext.disabled = ex.custom || promptIdx >= ex.prompts.length - 1;
+  renderReference();
+  clearCanvas();
+}
+
+// ── Reference display ─────────────────────────────────────────────────────────
+function renderReference() {
+  refDisplay.innerHTML = '';
+  if (EXERCISES[exIdx].custom) {
+    const inp = document.createElement('input');
+    inp.id = 'custom-input';
+    inp.type = 'text';
+    inp.placeholder = 'Type the text you want to calibrate…';
+    inp.value = EXERCISES[exIdx].prompts[0] || '';
+    inp.addEventListener('input', () => {
+      EXERCISES[exIdx].prompts[0] = inp.value;
+      buildExpected();
+      clearCanvas();
+    });
+    refDisplay.appendChild(inp);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'ref-chars';
+    for (const ch of currentPrompt()) {
+      if (ch === ' ') {
+        const sp = document.createElement('span'); sp.className = 'ref-sp'; row.appendChild(sp);
+      } else {
+        const s = document.createElement('span'); s.className = 'ref-ch'; s.textContent = ch; row.appendChild(s);
+      }
+    }
+    refDisplay.appendChild(row);
+  }
+  buildExpected();
+}
+
+function buildExpected() {
+  expectedChars = [...currentPrompt()].filter(c => c !== ' ');
+  renderAlignmentGrid(null);
+}
+
+// ── Canvas drawing ────────────────────────────────────────────────────────────
+const CLUSTER_COLORS = ['#e63946','#2a9d8f','#e9c46a','#f4a261','#6d6875','#457b9d','#b5838d','#e76f51','#264653','#a8dadc'];
+
+function strokeCentroid(s) {
+  let cx=0, cy=0;
+  for (const p of s.pts) { cx+=p.x; cy+=p.y; }
+  return { x: cx/s.pts.length, y: cy/s.pts.length };
+}
+
+function drawHull(pts, col, filled) {
+  const hull = convexHull(pts);
+  if (hull.length < 2) return;
+  ctx.beginPath(); ctx.moveTo(hull[0].x, hull[0].y);
+  for (let i = 1; i < hull.length; i++) ctx.lineTo(hull[i].x, hull[i].y);
+  ctx.closePath();
+  if (filled) { ctx.fillStyle = col + '22'; ctx.fill(); }
+  ctx.strokeStyle = col; ctx.stroke();
+}
+
+function redraw(clusters, merges) {
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Build stroke→cluster-index map.
+  const strokeCluster = new Map();
+  if (clusters) {
+    for (let ci = 0; ci < clusters.length; ci++)
+      for (const s of clusters[ci]) strokeCluster.set(s, ci);
+  }
+
+  // 1. Draw strokes colored by cluster.
+  ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const s of strokes) {
+    if (s.pts.length < 2) continue;
+    const ci = strokeCluster.get(s);
+    ctx.strokeStyle = ci != null ? CLUSTER_COLORS[ci % CLUSTER_COLORS.length] : '#111';
+    ctx.beginPath(); ctx.moveTo(s.pts[0].x, s.pts[0].y);
+    for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+    ctx.stroke();
+  }
+
+  if (!clusters) return;
+
+  // 2. Per-stroke: dashed hull + stroke number.
+  for (let si = 0; si < strokes.length; si++) {
+    const s = strokes[si];
+    const ci = strokeCluster.get(s);
+    const col = ci != null ? CLUSTER_COLORS[ci % CLUSTER_COLORS.length] : '#999';
+    ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+    drawHull(s.pts, col, false);
+    ctx.setLineDash([]);
+
+    // Number at centroid.
+    const { x, y } = strokeCentroid(s);
+    ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.fillText(si, x+1, y+1);
+    ctx.fillStyle = col;    ctx.fillText(si, x, y);
+  }
+
+  // 3. Per-cluster: solid hull + cluster label.
+  for (let ci = 0; ci < clusters.length; ci++) {
+    const col = CLUSTER_COLORS[ci % CLUSTER_COLORS.length];
+    const allPts = clusters[ci].flatMap(s => s.pts);
+    if (!allPts.length) continue;
+    ctx.lineWidth = 2.5;
+    drawHull(allPts, col, true);
+
+    const tx = allPts.reduce((a, p) => a+p.x, 0) / allPts.length;
+    const ty = Math.min(...allPts.map(p => p.y)) - 14;
+    ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff'; ctx.fillText(`C${ci}`, tx+1, ty+1);
+    ctx.fillStyle = col;    ctx.fillText(`C${ci}`, tx, ty);
+  }
+
+  ctx.textBaseline = 'alphabetic';
+}
+
+function clearCanvas() {
+  strokes = []; curPts = null; lastClusters = null; lastMerges = null;
+  clearTimeout(timer);
+  redraw();
+  detectStatus.textContent = '—'; detectStatus.className = '';
+  mergeLogEl.innerHTML = '';
+  renderAlignmentGrid(null);
+  btnSave.disabled = true; btnSaveOnly.disabled = true;
+  saveMsg.textContent = ''; saveMsg.className = '';
+}
+
+function pointerXY(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (canvas.width / r.width),
+    y: (e.clientY - r.top)  * (canvas.height / r.height),
+  };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault(); isDown = true; canvas.setPointerCapture(e.pointerId);
+  const { x, y } = pointerXY(e);
+  curPts = [{ x, y }];
+  clearTimeout(timer); saveMsg.textContent = ''; saveMsg.className = '';
+});
+canvas.addEventListener('pointermove', e => {
+  if (!isDown || !curPts) return; e.preventDefault();
+  const { x, y } = pointerXY(e);
+  curPts.push({ x, y });
+  // draw just the new segment
+  if (curPts.length >= 2) {
+    const p = curPts[curPts.length - 2], q = curPts[curPts.length - 1];
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!isDown) return; isDown = false;
+  if (curPts && curPts.length > 0) {
+    strokes.push({ pts: curPts }); curPts = null;
+    clearTimeout(timer); timer = setTimeout(runSegmentation, 1000);
+  }
+});
+canvas.addEventListener('pointercancel', () => { isDown = false; curPts = null; });
+btnClear.addEventListener('click', clearCanvas);
+
+// ── Segmentation ─────────────────────────────────────────────────────────────
+// segmentStrokes and HW_GAP imported from ./segmentation.js
+
+let lastMerges = null;
+
+function runSegmentation() {
+  if (!strokes.length) return;
+  const { clusters, merges } = segmentStrokesDebug(strokes);
+  lastClusters = clusters; lastMerges = merges;
+  redraw(lastClusters, lastMerges);
+
+  // Render merge log as text below the canvas.
+  const sorted = [...strokes].sort((a,b) => {
+    let ax=0,bx=0; for(const p of a.pts)ax+=p.x; for(const p of b.pts)bx+=p.x;
+    return ax/a.pts.length - bx/b.pts.length;
+  });
+  mergeLogEl.innerHTML = merges.map((m, i) => {
+    const cls = m.merged ? 'ml-merge' : 'ml-split';
+    const arrow = m.merged ? '→merged' : '↔split';
+    return `<span class="${cls}">${i}↔${i+1}: ${m.reason} (${arrow})</span>`;
+  }).join('');
+
+  const n = lastClusters.length, exp = expectedChars.length;
+  if (!exp) {
+    detectStatus.textContent = `${n} cluster${n!==1?'s':''} detected`;
+    detectStatus.className = '';
+  } else if (n === exp) {
+    detectStatus.textContent = `${n} / ${exp} ✓`;
+    detectStatus.className = 'ok';
+  } else {
+    const hint = n > exp
+      ? `${n} detected / ${exp} expected — a multi-stroke character (e.g. 7, t, f) may have split; try writing strokes so they touch`
+      : `${n} detected / ${exp} expected — some strokes may have merged; try adding more space between characters`;
+    detectStatus.textContent = hint;
+    detectStatus.className = 'warn';
+  }
+  btnSave.disabled = (n !== exp) || !exp;
+  btnSaveOnly.disabled = !n || !exp;
+  renderAlignmentGrid(lastClusters);
+}
+
+// ── Alignment grid ────────────────────────────────────────────────────────────
+function drawClusterOnCanvas(c, cluster) {
+  const w=c.width, h=c.height, gctx=c.getContext('2d');
+  gctx.fillStyle='#fff'; gctx.fillRect(0,0,w,h);
+  if (!cluster) return;
+  const allPts = cluster.flatMap(s=>s.pts);
+  if (!allPts.length) return;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for (const p of allPts) { if(p.x<x0)x0=p.x; if(p.x>x1)x1=p.x; if(p.y<y0)y0=p.y; if(p.y>y1)y1=p.y; }
+  const pad=5, cw=Math.max(x1-x0,1), ch=Math.max(y1-y0,1);
+  const scale=Math.min((w-pad*2)/cw,(h-pad*2)/ch);
+  const ox=(w-cw*scale)/2-x0*scale, oy=(h-ch*scale)/2-y0*scale;
+  gctx.strokeStyle='#111'; gctx.lineWidth=1.5; gctx.lineCap='round'; gctx.lineJoin='round';
+  for (const s of cluster) {
+    if (s.pts.length<2) continue;
+    gctx.beginPath(); gctx.moveTo(s.pts[0].x*scale+ox, s.pts[0].y*scale+oy);
+    for (let i=1; i<s.pts.length; i++) gctx.lineTo(s.pts[i].x*scale+ox, s.pts[i].y*scale+oy);
+    gctx.stroke();
+  }
+}
+
+function renderAlignmentGrid(clusters) {
+  alignGrid.innerHTML = '';
+  const n = clusters ? clusters.length : 0;
+  const exp = expectedChars.length;
+  const total = Math.max(n, exp);
+  if (!total) return;
+  for (let i = 0; i < total; i++) {
+    const hasExpected = i < exp, hasCluster = i < n;
+    let kind = 'matched';
+    if (!hasExpected) kind = 'extra';
+    else if (!hasCluster) kind = 'missing';
+
+    const cell = document.createElement('div');
+    cell.className = `a-cell ${kind}`;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'a-lbl';
+    lbl.textContent = hasExpected ? expectedChars[i] : '?';
+    cell.appendChild(lbl);
+
+    const thumb = document.createElement('canvas');
+    thumb.className = 'a-thumb';
+    thumb.width = 54; thumb.height = 54;
+    if (hasCluster) drawClusterOnCanvas(thumb, clusters[i]);
+    cell.appendChild(thumb);
+    alignGrid.appendChild(cell);
+  }
+}
+
+// ── Save ───────────────────────────────────────────────────────────────────────
+
+function doSave() {
+  if (!lastClusters || !expectedChars.length) return 0;
+  const samples = loadSamples();
+  const n = Math.min(lastClusters.length, expectedChars.length);
+  for (let i = 0; i < n; i++) {
+    const pts = []; let id = 1;
+    for (const s of lastClusters[i]) { for (const p of s.pts) pts.push({x:p.x,y:p.y,id}); id++; }
+    samples.push({ name: expectedChars[i], points: pts });
+  }
+  saveSamples(samples);
+  return n;
+}
+
+btnSaveOnly.addEventListener('click', () => {
+  const n = doSave();
+  saveMsg.textContent = `✓ ${n} sample${n!==1?'s':''} saved`;
+  saveMsg.className = 'ok';
+  clearCanvas();
+  updateStats();
+});
+
+btnSave.addEventListener('click', () => {
+  const n = doSave();
+  saveMsg.textContent = `✓ ${n} sample${n!==1?'s':''} saved`;
+  saveMsg.className = 'ok';
+  clearCanvas();
+  updateStats();
+  // Advance to next prompt
+  const ex = EXERCISES[exIdx];
+  if (!ex.custom && promptIdx < ex.prompts.length - 1) {
+    promptIdx++; onPromptChange();
+  }
+});
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const samples = loadSamples();
+  const counts = new Map();
+  for (const { name } of samples) counts.set(name, (counts.get(name)||0)+1);
+  charStats.innerHTML = '';
+  if (!counts.size) { charStats.textContent = 'No training data yet.'; return; }
+  const sorted = [...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  for (const [name, n] of sorted) {
+    const b = document.createElement('span');
+    b.className = `stat-badge ${n>=3?'good':n>=1?'low':'none'}`;
+    b.textContent = `${name} ×${n}`;
+    charStats.appendChild(b);
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+onPromptChange();
+updateStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pyret Quick Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #000;
+            color: #0f0;
+        }
+        .status { padding: 10px; margin: 10px 0; }
+        .good { color: #0f0; }
+        .bad { color: #f00; }
+        .waiting { color: #ff0; }
+    </style>
+</head>
+<body>
+    <h1>Pyret Quick Test</h1>
+
+    <div id="checks"></div>
+
+    <script>
+        const checks = document.getElementById('checks');
+
+        function log(msg, status = 'waiting') {
+            const div = document.createElement('div');
+            div.className = `status ${status}`;
+            div.textContent = msg;
+            checks.appendChild(div);
+            console.log(msg);
+        }
+
+        log('1. Checking if pyret.jarr exists...', 'waiting');
+
+        fetch('../../pyret-lang/build/phase0/pyret.jarr', { method: 'HEAD' })
+            .then(response => {
+                if (response.ok) {
+                    log('✓ pyret.jarr file found!', 'good');
+                    log('2. Loading Pyret (27MB, will take a moment)...', 'waiting');
+
+                    // Load it
+                    const script = document.createElement('script');
+                    script.src = '../../pyret-lang/build/phase0/pyret.jarr';
+
+                    script.onload = () => {
+                        log('✓ Pyret script loaded!', 'good');
+                        log('3. Checking what API is available...', 'waiting');
+
+                        // See what we got
+                        const pyretGlobals = Object.keys(window).filter(k =>
+                            k.includes('pyret') ||
+                            k.includes('runtime') ||
+                            k.includes('Runtime')
+                        );
+
+                        if (pyretGlobals.length > 0) {
+                            log('✓ Found Pyret globals: ' + pyretGlobals.join(', '), 'good');
+
+                            // Check for specific things we need
+                            if (window.pyret) {
+                                log('✓ window.pyret exists!', 'good');
+                                log('   Type: ' + typeof window.pyret, 'good');
+                                log('   Keys: ' + Object.keys(window.pyret).join(', '), 'good');
+                            }
+
+                            if (window.runtime) {
+                                log('✓ window.runtime exists!', 'good');
+                            }
+
+                            log('\n=== RESULT: Pyret is READY! ===', 'good');
+                            log('Next step: Create PyretMinigame class', 'good');
+
+                        } else {
+                            log('✗ No Pyret API found in window', 'bad');
+                            log('Available globals: ' + Object.keys(window).slice(0, 20).join(', '), 'waiting');
+                        }
+                    };
+
+                    script.onerror = (err) => {
+                        log('✗ Failed to load pyret.jarr: ' + err, 'bad');
+                    };
+
+                    document.head.appendChild(script);
+
+                } else {
+                    log('✗ pyret.jarr not found (HTTP ' + response.status + ')', 'bad');
+                    log('  Run: cd pyret-lang && make', 'bad');
+                }
+            })
+            .catch(err => {
+                log('✗ Error checking for pyret.jarr: ' + err.message, 'bad');
+                log('  Make sure you\'re running a web server:', 'bad');
+                log('  python3 -m http.server 8004', 'bad');
+            });
+    </script>
+</body>
+</html>

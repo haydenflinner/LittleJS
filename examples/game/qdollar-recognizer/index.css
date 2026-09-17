@@ -1,0 +1,681 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap');
+@import url('tldraw/tldraw.css');
+
+body {
+	font-family: 'Inter', sans-serif;
+	overscroll-behavior: none;
+}
+
+.RoomWrapper {
+	--background: white;
+	--text: hsl(0, 0%, 20%);
+	--gray-light: #f5f5f5;
+	--gray-dark: #e5e5e5;
+	--black-transparent-lighter: rgba(0, 0, 0, 0.15);
+	--black-transparent-light: rgba(0, 0, 0, 0.4);
+	--black-transparent-dark: rgba(0, 0, 0, 0.6);
+	--black-transparent-darker: rgba(0, 0, 0, 0.7);
+	--focus: hsl(217, 89%, 61%);
+	--whiteboard: hsl(240, 5%, 96%);
+	color-scheme: light;
+}
+
+:root:has(.tl-theme__dark) .RoomWrapper {
+	--background: black;
+	--text: hsl(0, 9%, 94%);
+	--gray-light: #333;
+	--gray-dark: #444;
+	--black-transparent-lighter: rgba(255, 255, 255, 0.15);
+	--black-transparent-light: rgba(255, 255, 255, 0.4);
+	--black-transparent-dark: rgba(255, 255, 255, 0.6);
+	--black-transparent-darker: rgba(255, 255, 255, 0.7);
+	--focus: hsl(217, 89%, 61%);
+	--whiteboard: hsl(240, 5%, 6.5%);
+	color-scheme: dark;
+}
+
+.RoomWrapper {
+	display: flex;
+	flex-direction: column;
+	position: absolute;
+	inset: 0px;
+}
+
+.RoomWrapper-header {
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-start;
+	align-items: center;
+	padding: 8px 16px;
+	gap: 16px;
+	background: var(--background);
+	border-bottom: 1px solid var(--gray-dark);
+	color: var(--text);
+	font-size: 14px;
+}
+
+.RoomWrapper-gestures {
+	color: var(--text);
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.RoomWrapper-gestures:hover {
+	text-decoration: underline;
+}
+
+.RoomWrapper-copy {
+	background: var(--black-transparent-lighter);
+	border: 1px solid var(--gray-dark);
+	border-radius: 4px;
+	padding: 4px 12px;
+	height: 24px;
+	cursor: pointer;
+	position: relative;
+	text-align: center;
+}
+
+.RoomWrapper-copy:has(.RoomWrapper-copied) {
+	color: transparent;
+}
+
+.RoomWrapper-copied {
+	color: var(--text);
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.RoomWrapper-copy:hover {
+	border: 1px solid var(--black-transparent-lighter);
+}
+
+.RoomWrapper-content {
+	position: relative;
+	flex: 1;
+}
+
+/* Gestures training page */
+.Gestures {
+	--background: white;
+	--text: hsl(0, 0%, 20%);
+	--gray-light: #f5f5f5;
+	--gray-dark: #e5e5e5;
+	--border: #e0e0e0;
+	--focus: hsl(217, 89%, 61%);
+	--danger: hsl(0, 70%, 50%);
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background: var(--background);
+	color: var(--text);
+}
+
+:root:has(.tl-theme__dark) .Gestures {
+	--background: black;
+	--text: hsl(0, 9%, 94%);
+	--gray-light: #333;
+	--gray-dark: #444;
+	--border: #444;
+}
+
+.Gestures-header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--border);
+	flex-shrink: 0;
+}
+
+.Gestures-header .Gestures-title {
+	flex: 1;
+}
+
+.Gestures-debugLink {
+	color: var(--text);
+	text-decoration: none;
+	font-size: 13px;
+	opacity: 0.85;
+}
+
+.Gestures-debugLink:hover {
+	text-decoration: underline;
+}
+
+.Gestures-back {
+	color: var(--text);
+	text-decoration: none;
+	font-size: 14px;
+	display: inline-block;
+}
+
+.Gestures-back:hover {
+	text-decoration: underline;
+}
+
+.Gestures-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.Gestures-content {
+	flex: 1;
+	display: flex;
+	gap: 16px;
+	padding: 12px 16px;
+	min-height: 0;
+	max-width: none;
+}
+
+.Gestures-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-width: 220px;
+	max-width: 260px;
+	overflow-y: auto;
+}
+
+.Gestures-section {
+	margin-bottom: 12px;
+}
+
+.Gestures-sectionScroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	margin-bottom: 0;
+}
+
+.Gestures-sectionScroll .Gestures-list {
+	max-height: 160px;
+	overflow-y: auto;
+}
+
+.Gestures-drawSection {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.Gestures-section h2 {
+	margin: 0 0 6px;
+	font-size: 13px;
+	font-weight: 600;
+	opacity: 0.9;
+}
+
+.Gestures-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.Gestures-listItem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--gray-light);
+}
+
+.Gestures-listItem:last-child {
+	border-bottom: none;
+}
+
+.Gestures-gestureName {
+	flex: 1;
+	font-weight: 500;
+}
+
+.Gestures-count {
+	font-size: 13px;
+	opacity: 0.7;
+}
+
+.Gestures-btn,
+.Gestures-selectBtn,
+.Gestures-deleteBtn,
+.Gestures-input {
+	font-family: inherit;
+	font-size: 14px;
+}
+
+.Gestures-btn,
+.Gestures-selectBtn,
+.Gestures-deleteBtn {
+	padding: 6px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	border: 1px solid var(--gray-dark);
+	background: var(--gray-light);
+	color: var(--text);
+}
+
+.Gestures-btn:hover,
+.Gestures-selectBtn:hover {
+	background: var(--gray-dark);
+}
+
+.Gestures-btnPrimary {
+	background: var(--focus);
+	border-color: var(--focus);
+	color: white;
+}
+
+.Gestures-btnPrimary:hover {
+	opacity: 0.9;
+}
+
+.Gestures-selectBtn.isSelected {
+	background: var(--focus);
+	border-color: var(--focus);
+	color: white;
+}
+
+.Gestures-deleteBtn {
+	background: transparent;
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+.Gestures-deleteBtn:hover {
+	background: var(--danger);
+	color: white;
+}
+
+.Gestures-empty,
+.Gestures-hint,
+.Gestures-drawHint {
+	margin: 0;
+	font-size: 13px;
+	opacity: 0.8;
+}
+
+.Gestures-input {
+	padding: 6px 10px;
+	border: 1px solid var(--gray-dark);
+	border-radius: 4px;
+	background: var(--background);
+	color: var(--text);
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.Gestures-canvasWrapper {
+	margin-top: 0;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.Gestures-canvas {
+	display: block;
+	max-width: 100%;
+	border: 1px solid var(--gray-dark);
+	border-radius: 4px;
+	background: white;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+:root:has(.tl-theme__dark) .Gestures-canvas {
+	background: #1a1a1a;
+}
+
+.Gestures-canvasActions {
+	display: flex;
+	gap: 8px;
+	margin-top: 6px;
+	flex-shrink: 0;
+}
+
+.Gestures-toast {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 12px 24px;
+	background: var(--text);
+	color: var(--background);
+	border-radius: 8px;
+	font-size: 14px;
+	animation: Gestures-toast-in 0.2s ease;
+}
+
+@keyframes Gestures-toast-in {
+	from {
+		opacity: 0;
+		transform: translateX(-50%) translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
+	}
+}
+
+/* GestureDebug page (3 vs 5 confusion) */
+.GestureDebug {
+	--background: white;
+	--text: hsl(0, 0%, 20%);
+	--gray-light: #f5f5f5;
+	--gray-dark: #e5e5e5;
+	--border: #e0e0e0;
+	--focus: hsl(217, 89%, 61%);
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background: var(--background);
+	color: var(--text);
+}
+
+:root:has(.tl-theme__dark) .GestureDebug {
+	--background: black;
+	--text: hsl(0, 9%, 94%);
+	--gray-light: #333;
+	--gray-dark: #444;
+	--border: #444;
+}
+
+.GestureDebug-header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--border);
+	flex-shrink: 0;
+}
+
+.GestureDebug-back {
+	color: var(--text);
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.GestureDebug-back:hover {
+	text-decoration: underline;
+}
+
+.GestureDebug-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.GestureDebug-content {
+	flex: 1;
+	padding: 12px 16px;
+}
+
+.GestureDebug-lensBanner {
+	margin-bottom: 12px;
+	padding: 10px 12px;
+	background: hsl(217, 60%, 95%);
+	border: 1px solid hsl(217, 60%, 80%);
+	border-radius: 6px;
+	font-size: 14px;
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-lensBanner {
+	background: hsl(217, 40%, 18%);
+	border-color: hsl(217, 40%, 28%);
+}
+
+.GestureDebug-section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.GestureDebug-hint,
+.GestureDebug-hintSmall {
+	margin: 0;
+	font-size: 13px;
+	opacity: 0.85;
+}
+
+.GestureDebug-hintSmall {
+	margin-bottom: 8px;
+}
+
+.GestureDebug-normalizeNote {
+	margin: 0 0 8px;
+	padding: 10px 12px;
+	font-size: 13px;
+	line-height: 1.4;
+	background: hsl(40, 90%, 96%);
+	border: 1px solid hsl(40, 70%, 85%);
+	border-radius: 6px;
+	color: hsl(0, 0%, 20%);
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-normalizeNote {
+	background: hsl(40, 30%, 18%);
+	border-color: hsl(40, 30%, 28%);
+	color: hsl(0, 0%, 92%);
+}
+
+.GestureDebug-canvasWrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.GestureDebug-canvas {
+	display: block;
+	border: 1px solid var(--gray-dark);
+	border-radius: 4px;
+	background: white;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-canvas {
+	background: #1a1a1a;
+}
+
+.GestureDebug-canvasActions {
+	display: flex;
+	gap: 8px;
+}
+
+.GestureDebug-btn {
+	font-family: inherit;
+	font-size: 14px;
+	padding: 6px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	border: 1px solid var(--gray-dark);
+	background: var(--gray-light);
+	color: var(--text);
+}
+
+.GestureDebug-btn:hover {
+	background: var(--gray-dark);
+}
+
+.GestureDebug-btnPrimary {
+	background: var(--focus);
+	border-color: var(--focus);
+	color: white;
+}
+
+.GestureDebug-btnPrimary:hover {
+	opacity: 0.9;
+}
+
+.GestureDebug-results {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.GestureDebug-resultsTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.GestureDebug-table {
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.GestureDebug-table th,
+.GestureDebug-table td {
+	text-align: left;
+	padding: 6px 12px;
+	border: 1px solid var(--gray-dark);
+}
+
+.GestureDebug-table th {
+	background: var(--gray-light);
+	font-weight: 600;
+}
+
+.GestureDebug-tableRowHighlight {
+	background: hsl(217, 60%, 95%);
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-tableRowHighlight {
+	background: hsl(217, 40%, 18%);
+}
+
+.GestureDebug-table tbody tr {
+	cursor: pointer;
+}
+
+.GestureDebug-table tbody tr:hover {
+	background: var(--gray-light);
+}
+
+.GestureDebug-tableRowSelected {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+	background: hsl(217, 70%, 92%) !important;
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-tableRowSelected {
+	background: hsl(217, 50%, 22%) !important;
+}
+
+.GestureDebug-empty {
+	margin: 0;
+	font-size: 13px;
+	opacity: 0.8;
+}
+
+.GestureDebug-normRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.GestureDebug-normView {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 8px;
+	border: 1px solid var(--gray-dark);
+	border-radius: 6px;
+	background: var(--gray-light);
+}
+
+.GestureDebug-normViewHighlight {
+	border-color: var(--focus);
+	box-shadow: 0 0 0 2px var(--focus);
+}
+
+.GestureDebug-normViewLabel {
+	font-size: 12px;
+	font-weight: 600;
+	opacity: 0.9;
+}
+
+.GestureDebug-normViewEmpty {
+	font-size: 12px;
+	opacity: 0.7;
+	width: 120px;
+	text-align: center;
+	padding: 24px 0;
+}
+
+.GestureDebug-normSvg {
+	display: block;
+}
+
+/* Overlay: your cloud vs selected template in same normalized space */
+.GestureDebug-overlay {
+	--overlay-input: hsl(217, 89%, 45%);
+	--overlay-template: hsl(20, 85%, 45%);
+	margin-top: 16px;
+	padding: 16px;
+	border: 1px solid var(--gray-dark);
+	border-radius: 8px;
+	background: var(--gray-light);
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-overlay {
+	--overlay-input: hsl(217, 70%, 65%);
+	--overlay-template: hsl(20, 75%, 55%);
+}
+
+.GestureDebug-overlayTitle {
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 10px;
+}
+
+.GestureDebug-overlaySvgWrap {
+	display: inline-block;
+	border-radius: 6px;
+	background: white;
+	box-shadow: inset 0 0 0 1px var(--gray-dark);
+}
+
+:root:has(.tl-theme__dark) .GestureDebug-overlaySvgWrap {
+	background: #1a1a1a;
+}
+
+.GestureDebug-overlaySvg {
+	display: block;
+}
+
+.GestureDebug-overlayLegend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-top: 10px;
+	font-size: 13px;
+}
+
+.GestureDebug-overlayLegendItem {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.GestureDebug-overlayLegendItem::before {
+	content: '';
+	display: inline-block;
+	width: 20px;
+	height: 3px;
+	border-radius: 2px;
+}
+
+.GestureDebug-overlayLegendInput::before {
+	background: var(--overlay-input);
+}
+
+.GestureDebug-overlayLegendTemplate::before {
+	background: var(--overlay-template);
+}

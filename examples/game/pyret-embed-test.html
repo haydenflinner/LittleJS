@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pyret Embed Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        #pyret-container {
+            width: 800px;
+            height: 600px;
+            border: 2px solid #0e639c;
+            margin: 20px 0;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        button:hover { background: #1177bb; }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #2d2d2d;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 Pyret Embed Test</h1>
+
+    <div class="status" id="status">Loading Pyret...</div>
+
+    <div>
+        <button onclick="runCounter()">Test 1: Counter</button>
+        <button onclick="runSpinner()">Test 2: Spinning Logo</button>
+        <button onclick="runImages()">Test 3: Images</button>
+    </div>
+
+    <div id="pyret-container"></div>
+
+    <script type="module">
+        import { makeEmbed } from "../../node_modules/pyret-embed/dist/pyret.js";
+
+        const status = document.getElementById('status');
+        const container = document.getElementById('pyret-container');
+
+        // Create the embed
+        status.textContent = '⏳ Creating Pyret embed...';
+
+        const embedPromise = makeEmbed(
+            'pyret-editor',
+            container,
+            "../../node_modules/pyret-embed/dist/build/web/editor.embed.html#footerStyle=hide&warnOnExit=false"
+        );
+
+        let embed;
+
+        embedPromise.then(e => {
+            embed = e;
+            status.textContent = '✅ Pyret ready! Click a button to run a program.';
+            status.style.background = '#003a00';
+            status.style.color = '#00ff00';
+            console.log('Pyret embed ready!', embed);
+
+            // Store for button handlers
+            window.pyretEmbed = embed;
+        }).catch(err => {
+            status.textContent = '❌ Failed to load Pyret: ' + err.message;
+            status.style.background = '#3a0000';
+            status.style.color = '#ff0000';
+            console.error('Pyret embed failed:', err);
+        });
+
+        // Define test programs
+        const counterProgram = {
+            definitionsAtLastRun: `
+use context starter2024
+
+fun draw-counter(n):
+  overlay(
+    text(tostring(n), 72, "blue"),
+    rectangle(300, 200, "solid", "lightyellow")
+  )
+end
+
+fun update-counter(n, key):
+  if key == "up":
+    n + 1
+  else if key == "down":
+    n - 1
+  else:
+    n
+  end
+end
+
+reactor:
+  init: 0,
+  to-draw: draw-counter,
+  on-key: update-counter
+end.interact()
+            `,
+            interactionsSinceLastRun: [],
+            editorContents: '',
+            replContents: ''
+        };
+
+        const spinnerProgram = {
+            definitionsAtLastRun: `
+use context starter2024
+
+flag = image-url("https://www.pyret.org/img/pyret-sticker-caps.png")
+blackout = rectangle(550, 425, "solid", "black")
+blank-flag = place-image(blackout, 450, 285, flag)
+bonnie = scale(0.75, image-url("https://www.pyret.org/img/pyret-logo.png"))
+
+fun draw-bonnie(angle :: Number) -> Image:
+  scale(0.5, place-image(rotate(angle, bonnie), 450, 285, blank-flag))
+end
+
+spinner = reactor:
+  init: 0,
+  on-tick: {(angle): angle + 5},
+  to-draw: draw-bonnie
+end
+
+spinner.interact()
+            `,
+            interactionsSinceLastRun: [],
+            editorContents: '',
+            replContents: ''
+        };
+
+        const imagesProgram = {
+            definitionsAtLastRun: `
+use context starter2024
+
+treetop = triangle(60, "solid", "darkgreen")
+trunk = square(20, "solid", "brown")
+tree = above(treetop, trunk)
+
+tree
+            `,
+            interactionsSinceLastRun: [],
+            editorContents: '',
+            replContents: ''
+        };
+
+        // Button handlers
+        window.runCounter = () => {
+            if (!window.pyretEmbed) {
+                alert('Pyret not ready yet!');
+                return;
+            }
+            console.log('Running counter program...');
+            window.pyretEmbed.sendReset(counterProgram);
+        };
+
+        window.runSpinner = () => {
+            if (!window.pyretEmbed) {
+                alert('Pyret not ready yet!');
+                return;
+            }
+            console.log('Running spinner program...');
+            window.pyretEmbed.sendReset(spinnerProgram);
+        };
+
+        window.runImages = () => {
+            if (!window.pyretEmbed) {
+                alert('Pyret not ready yet!');
+                return;
+            }
+            console.log('Running images program...');
+            window.pyretEmbed.sendReset(imagesProgram);
+        };
+    </script>
+
+    <hr>
+    <h2>📖 How This Works:</h2>
+    <ol>
+        <li>Loads <code>pyret-embed</code> package</li>
+        <li>Creates iframe with Pyret editor</li>
+        <li>Sends Pyret code via <code>sendReset()</code></li>
+        <li>Pyret compiles and runs the code</li>
+    </ol>
+
+    <h2>🎮 Test Programs:</h2>
+    <ul>
+        <li><strong>Counter:</strong> Press UP/DOWN arrows to change number (Reactor example)</li>
+        <li><strong>Spinner:</strong> Spinning Pyret logo (on-tick animation)</li>
+        <li><strong>Images:</strong> Simple image composition</li>
+    </ul>
+</body>
+</html>
