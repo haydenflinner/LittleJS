@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html><head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>code.pyret.org</title>
+  <link crossorigin="anonymous" rel="preload" href="editor_data/cpo-main.jarr_chvY.js" as="script">
+  <script src="editor_data/cb=gapi_chvY.js" async=""></script><script>window.PYRET = "./js/cpo-main.jarr.js";</script>
+  <link rel="stylesheet" href="editor_data/reset_chvY.css">
+  <link rel="stylesheet" href="editor_data/smoothness-jquery-ui_chvY.css">
+  <link rel="stylesheet" href="editor_data/fira-mono_chvY.css">
+  <link rel="stylesheet" href="editor_data/codemirror_chvY.css">
+  <link rel="stylesheet" href="editor_data/foldgutter_chvY.css">
+  <link rel="stylesheet" href="editor_data/dialog_chvY.css">
+  <link rel="stylesheet" href="editor_data/matchesonscrollbar_chvY.css">
+  <link rel="stylesheet" href="editor_data/shared_chvY.css">
+  <link rel="stylesheet" href="editor_data/editor_chvY.css">
+  <link rel="stylesheet" href="editor_data/font-awesome.min.path-fixed_chvY.css">
+  <link rel="stylesheet" href="editor_data/default_chvY.css">
+  <link rel="stylesheet" href="editor_data/base16_chvY.css">
+  <link rel="stylesheet" href="editor_data/material-darker_chvY.css">
+  <link rel="stylesheet" href="editor_data/monokai_chvY.css">
+  <link rel="stylesheet" href="editor_data/panda-syntax_chvY.css">
+  <link rel="stylesheet" href="editor_data/high-contrast-light_chvY.css">
+  <link rel="stylesheet" href="editor_data/high-contrast-dark_chvY.css">
+  <link rel="icon" type="image/png" href="https://pyret.org/node_modules/pyret-embed/dist/build/web/img/pyret-icon.png">
+  <style id="highlight-styles"></style>
+  <script>var APP_LOG_URL = "";</script>
+  <script src="editor_data/localSettings_chvY.js"></script>
+<script type="text/javascript" charset="UTF-8" src="editor_data/loader_chvY.js"></script><link id="load-css-0" rel="stylesheet" type="text/css" href="editor_data/tooltip_chvY.css"><link id="load-css-1" rel="stylesheet" type="text/css" href="editor_data/util_chvY.css"><script type="text/javascript" charset="UTF-8" src="editor_data/jsapi_compiled_default_module_chvY.js"></script><script type="text/javascript" charset="UTF-8" src="editor_data/jsapi_compiled_graphics_module_chvY.js"></script><script type="text/javascript" charset="UTF-8" src="editor_data/jsapi_compiled_ui_module_chvY.js"></script><script type="text/javascript" charset="UTF-8" src="editor_data/jsapi_compiled_corechart_module_chvY.js"></script></head>
+<body class="hideFooter default" style="">
+  <script>
+    var themeOnLoad = localSettings.getItem('theme') || 'default';
+    document.body.classList.remove("default");
+    document.body.classList.add(themeOnLoad);
+    var optionalTemplatedHash = "";
+    var params = {};
+    let hash;
+    if(optionalTemplatedHash !== "") {
+      hash = optionalTemplatedHash;
+    }
+    else {
+      hash = document.location.hash;
+    }
+    hash.substr(1).split("&").forEach(function (p) {
+      var parts = p.split("=");
+      if (parts.length === 1) {
+        params[parts[0]] = true;
+      } else {
+        params[parts[0]] = parts[1];
+      }
+    });
+    if(params["hideDefinitions"]) { document.body.classList.add("hideDefinitions"); }
+    if(params["hideInteractions"]) { document.body.classList.add("hideInteractions"); }
+    var footerStyle = params["footerStyle"] || "normal";
+    switch (footerStyle) {
+    case 'hide':
+      document.body.classList.add("hideFooter");
+      break;
+    default:
+      // nothing to do
+    }
+    var headerStyle = params["headerStyle"] || "normal";
+    switch (headerStyle) {
+    case 'hide':
+      document.body.classList.add("hideHeader");
+      break;
+    case 'small':
+      document.body.classList.add("smallHeader");
+      break;
+    default:
+      // nothing to do
+    }
+    window.addEventListener('load', function() {
+      document.getElementById('theme-select').value = themeOnLoad;
+    }, { once: true });
+  </script>
+  <main>
+  <div id="Toolbar" class="toolbarregion" role="region" aria-label="Tool Controls" tabindex="-1">
+    <nav id="header">
+      <h2 id="menutitle" class="screenreader-only">Navigation Controls</h2>
+      <p class="screenreader-only" id="mhelp">
+      <span id="mhelp-menus">Use left and right arrows to move across menus.
+      </span>
+      <span id="mhelp-open-submenu">Use down arrow to open submenu.</span>
+      <span id="mhelp-submenu">Use up and down arrows to move within submenus.
+      </span>
+      <span id="mhelp-activate">Use Enter to activate.</span>
+      <span id="mhelp-escape-submenu">Use Escape to move to parent menu.</span>
+      <span id="mhelp-escape">Use Escape to exit menus.</span>
+      </p>
+      <div role="menubar">
+      <ul id="topTierUl" role="menu" aria-labelledby="menutitle" aria-describedby="mhelp-menus mhelp-activate mhelp-escape" aria-label="Toolbar">
+        <li role="presentation" class="topTier" id="bonniemenuli">
+          <div id="bonniemenu" class="tooltip menu menuitemtitle" style="float:none">
+            <button role="menuitem" id="bonniemenubutton" aria-label="Pyret Menu" aria-haspopup="true" aria-expanded="false" aria-describedby="mhelp-menus mhelp-open-submenu mhelp-activate mhelp-escape" tabindex="-1" class="blueButton focusable" aria-setsize="8" aria-posinset="1">
+              <span>▾</span>
+              <img class="logo" src="editor_data/pyret-logo_chvY.png">
+            </button>
+          </div>
+          <ul id="bonniemenuContents" class="menuContents submenu" role="menu" aria-hidden="true" aria-label="Pyret Menu" style="display: none;">
+            <li role="presentation">
+              <div id="docs" class="menuButton">
+                <a class="focusable" role="menuitem" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" target="_blank" href="http://pyret.org/docs/">Documentation</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="issues" class="menuButton">
+                <a class="focusable" role="menuitem" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" target="_blank" href="https://github.com/brownplt/pyret-lang/issues/new">Report an Issue</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="discuss" class="menuButton">
+                <a class="focusable" role="menuitem" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" target="_blank" href="https://groups.google.com/forum/#!forum/pyret-discuss">Discuss Pyret</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="fullConnectButton" class="menuButton loginOnly">
+                <a class="focusable" role="menuitem" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Enable Full Google Access</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="choose-context" class="menuButton">
+                <a class="focusable" role="menuitem" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Choose Context</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="logging" class="menuButton">
+                <span>
+                  <input class="focusable" role="menuitem" tabindex="-1" id="detailed-logging" aria-labelledby="detailed-logging-label" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" type="checkbox" aria-pressed="false" aria-label="Contribute detailed usage information">
+                  <label for="detailed-logging" id="detailed-logging-label">
+                    Contribute detailed usage information.</label>
+                  <a href="https://www.pyret.org/cpo-faq#(part._logging)" target="_blank" rel="noopener noreferrer" class="focusable info-btn" role="menuitem" tabindex="-1" id="detailed-logging-learn-more" title="Learn More" aria-label="Learn More">?</a>
+                </span>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="logout" class="menuButton">
+                <a class="focusable" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" role="menuitem" tabindex="-1" href="https://pyret.org/logout">Log out</a>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <li role="presentation" class="topTier" id="displaymenuli">
+          <div id="displaymenu" class="tooltip menu menuitemtitle" style="float:none">
+            <button role="menuitem" id="displaymenubutton" aria-label="Display Menu" aria-haspopup="true" aria-expanded="false" aria-describedby="mhelp-menus mhelp-open-submenu mhelp-activate mhelp-escape" tabindex="-1" class="blueButton focusable" aria-setsize="8" aria-posinset="2">
+              <span>▾ View</span>
+            </button>
+          </div>
+          <ul id="viewmenuContents" class="menuContents submenu" role="menu" aria-hidden="true" aria-label="View Menu" style="display: none;">
+            <li role="presentation">
+              <div id="ctrl-question" class="menuButton">
+                <a class="focusable" role="menuitem" aria-label="keyboard shortcuts" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Keyboard shortcuts (Ctrl-?)</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="font">
+                <div id="font-label">Font size: NaN</div>
+                <button type="button" id="font-minus">-</button>
+                <button type="button" id="font-plus">+</button>
+              </div>
+            </li>
+            <li id="theme" role="presentation" style="white-space: nowrap;">
+              <label for="theme-select">Theme:</label>
+              <select id="theme-select">
+                <option value="default" selected="selected">Ensign (Default)</option>
+                <option value="base16">Base16</option>
+                <option value="material-darker">Material-darker</option>
+                <option value="monokai">Monokai</option>
+                <option value="panda">Panda</option>
+                <option value="high-contrast-light">High Contrast Light</option>
+                <option value="high-contrast-dark">High Contrast Dark</option>
+              </select>
+            </li>
+          </ul>
+        </li>
+
+        <li role="presentation" class="topTier logoutOnly" id="connectButtonli">
+          <div class="menu menuitemtitle">
+            <button role="menuitem" aria-describedby="mhelp-menus mhelp-activate mhelp-escape" id="connectButton" class="logoutOnly focusable blueButton" tabindex="-1" aria-setsize="8" aria-posinset="3">Connect to Google Drive</button>
+          </div>
+          <!--
+            <div id="program-name-container" class="loginOnly">
+            <input id="program-name" type="text" placeholder="Program Name"></input>
+            </div>
+          -->
+        </li>
+
+        <li role="presentation" class="loginOnly topTier" id="filemenuli">
+          <div id="filemenu" class="loginOnly menu menuitemtitle" style="float:none">
+            <button role="menuitem" aria-label="File" aria-haspopup="true" aria-expanded="false" aria-describedby="mhelp-menus mhelp-open-submenu mhelp-activate mhelp-escape" id="filemenuItem" tabindex="-1" class="focusable blueButton" aria-setsize="8" aria-posinset="4">
+              <span>▾ File</span><span id="filename"></span>
+            </button>
+          </div>
+          <!-- div id="filemenuContents" class="menuContents" style="display: none; z-index: 8990;" -->
+          <ul id="filemenuContents" class="menuContents submenu" role="menu" aria-hidden="true" aria-label="File Menu" style="display: none;">
+            <li role="presentation">
+              <div id="new" class="menuButton">
+                <a class="focusable" role="menuitem" aria-label="New file" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">New</a></div>
+            </li>
+            <li role="presentation">
+              <div id="programs" class="menuButton">
+                <a class="focusable" role="menuitem" aria-label="My Programs" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" target="_blank" href="https://pyret.org/">My Programs</a>
+              </div>
+            </li>
+            <li role="presentation">
+              <div id="open-original" class="menuButton disabled hidden">
+                <a class="focusable" role="menuitem" aria-label="Open original file" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Open Original</a></div>
+            </li>
+            <li role="presentation">
+              <div id="save" class="menuButton disabled">
+                <a class="focusable disabled" role="menuitem" aria-label="Save file" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Save</a></div>
+            </li>
+            <li role="presentation">
+              <div id="saveas" class="menuButton">
+                <a class="focusable" role="menuitem" aria-label="Save a Copy" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Save a copy</a></div>
+            </li>
+            <li role="presentation">
+              <div id="download" class="menuButton">
+                <a class="focusable" role="menuitem" aria-label="Download" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Download</a></div>
+            </li>
+            <li role="presentation">
+              <div id="rename" class="menuButton disabled">
+                <a class="focusable disabled" role="menuitem" aria-label="Rename file" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Rename</a></div>
+            </li>
+          </ul>
+        </li>
+
+        <li role="presentation" class="loginOnly topTier" id="insertli">
+          <div id="insertPart" class="loginOnly menu menuitemtitle">
+            <button role="menuitem" aria-describedby="mhelp-menus mhelp-activate mhelp-escape" aria-label="Insert, F11" id="insert" class="focusable blueButton loginOnly" tabindex="-1" aria-setsize="8" aria-posinset="5">Insert</button>
+          </div>
+          <!-- <button id="saveButton" class="blueButton loginOnly">Save</button> -->
+          <!-- <button id="openFile" class="blueButton loginOnly">Open</button> -->
+        </li>
+
+        <li role="presentation" class="topTier" id="publishli" style="display: none;">
+          <div id="shareContainer" class="menu menuitemtitle"></div>
+        </li>
+
+        <li role="presentation" class="topTier flexpushright" id="runli">
+          <div id="runPart" class="menuitemtitle">
+            <button role="menuitem" aria-label="Run, F7 or Control-Enter" id="runButton" aria-describedby="mhelp-menus mhelp-activate mhelp-escape" class="focusable blueButton" tabindex="-1" aria-setsize="8" aria-posinset="6">Type-check and Run</button>
+          </div>
+        </li>
+
+        <li role="presentation" class="topTier" id="rundropdownli">
+          <div class="menu menuitemtitle">
+            <button role="menuitem" id="runDropdown" class="focusable dropdown rhs" aria-label="Run Options" aria-haspopup="true" aria-expanded="false" aria-describedby="mhelp-menus mhelp-open-submenu mhelp-activate mhelp-escape" tabindex="-1" aria-setsize="8" aria-posinset="7">▾
+            </button>
+          </div>
+          <ul id="run-dropdown-content" class="submenu" role="menu" aria-hidden="true" aria-label="Run Options" style="display: none;">
+            <li id="select-run-old">
+              <div id="select-run">
+                <a class="focusable" role="menuitem" aria-label="Run" aria-setsize="2" aria-posinset="1" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Run</a>
+              </div>
+            </li>
+            <li id="select-tc-run-old">
+              <div id="select-tc-run">
+                <a class="focusable" role="menuitem" aria-label="Type-check and run" aria-setsize="2" aria-posinset="2" aria-describedby="mhelp-submenu mhelp-activate mhelp-escape-submenu" tabindex="-1" href="javascript:void(0)">Type-check and run<sup>(beta)</sup></a>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <li role="presentation" class="topTier" disabled="disabled" id="stopli">
+          <div class="menu menuitemtitle">
+            <button role="menuitem" aria-label="Stop, F8" disabled="disabled" id="breakButton" aria-describedby="mhelp-menus mhelp-activate mhelp-escape" class="focusable blueButton" tabindex="-1" aria-setsize="8" aria-posinset="8">Stop</button>
+          </div>
+        </li>
+      </ul>
+      </div>
+    </nav>
+  </div>
+
+<div id="toolbar"></div>
+<div id="loader" style="display: none;"><p>Securing the oarlocks...</p></div>
+<div id="main" data-highlights=""><div class="replMain" role="region" aria-label="Definitions" style="padding-top: 40px;"><textarea aria-hidden="true" style="display: none;"></textarea><div class="CodeMirror cm-s-default CodeMirror-wrap CodeMirror-focused"><div style="position: static; top: 324px; left: 45px;"><textarea style="position: absolute; width: 30px; height: 30px; top: 335px; left: 388px; z-index: 1000; background: transparent; border-width: 0px; outline: none; overflow: hidden; opacity: 0.05;" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0"> </textarea></div><div class="CodeMirror-vscrollbar" tabindex="-1" cm-not-content="true" style="display: block; bottom: 0px; width: 18px; pointer-events: none;"><div style="min-width: 1px; height: 1176px;"></div></div><div class="CodeMirror-hscrollbar" tabindex="-1" cm-not-content="true" style="height: 18px; pointer-events: none;"><div style="height: 100%; min-height: 1px; width: 0px;"></div></div><div class="CodeMirror-scrollbar-filler" cm-not-content="true"></div><div class="CodeMirror-gutter-filler" cm-not-content="true"></div><div class="CodeMirror-scroll" tabindex="-1" draggable="true"><div class="CodeMirror-sizer" style="margin-left: 40px; padding-right: 0px; padding-bottom: 0px; margin-bottom: 0px; border-right-width: 50px; min-height: 1176px;"><div style="position: relative; top: 0px;"><div class="CodeMirror-lines" role="presentation" style="padding-bottom: 836px;"><div class="CodeMirror-rulers" style="min-height: 912px;"><div class="CodeMirror-ruler hidden" style="border-color: rgb(49, 123, 207); border-left-style: dashed; left: 844px;"></div></div><div style="position: relative; outline: none;" role="presentation"><div class="CodeMirror-measure"><pre class="CodeMirror-line-like"><span>xxxxxxxxxx</span></pre><div class="CodeMirror-linenumber CodeMirror-gutter-elt"><div>18</div></div></div><div class="CodeMirror-measure"></div><div style="position: relative; z-index: 1;"></div><div class="CodeMirror-cursors" style=""><div class="CodeMirror-cursor" style="left: 4px; top: 320px; height: 16px;">&nbsp;</div></div><div class="CodeMirror-code" role="presentation" style=""><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">1</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable useline" useline="true">use</span><span class=" useline" useline="true"> </span><span class="cm-variable useline" useline="true">context</span><span class=" useline" useline="true"> </span><span class="cm-variable useline" useline="true">starter2024</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">2</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">3</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">treetop</span> <span class="cm-builtin">=</span> <span class="cm-function-name">triangle</span><span class="cm-builtin">(</span><span class="cm-number">60</span><span class="cm-builtin">,</span> <span class="cm-string">"solid"</span><span class="cm-builtin">,</span> <span class="cm-string">"darkgreen"</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">4</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">trunk</span> <span class="cm-builtin">=</span> <span class="cm-function-name">square</span><span class="cm-builtin">(</span><span class="cm-number">20</span><span class="cm-builtin">,</span> <span class="cm-string">"solid"</span><span class="cm-builtin">,</span> <span class="cm-string">"brown"</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">5</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">tree</span> <span class="cm-builtin">=</span> <span class="cm-function-name">above</span><span class="cm-builtin">(</span><span class="cm-variable">treetop</span><span class="cm-builtin">,</span> <span class="cm-variable">trunk</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">6</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">7</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">sky</span> <span class="cm-builtin">=</span> <span class="cm-function-name">rectangle</span><span class="cm-builtin">(</span><span class="cm-number">100</span><span class="cm-builtin">,</span> <span class="cm-number">50</span><span class="cm-builtin">,</span> <span class="cm-string">"solid"</span><span class="cm-builtin">,</span> <span class="cm-string">"lightblue"</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">8</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">ground</span> <span class="cm-builtin">=</span> <span class="cm-function-name">rectangle</span><span class="cm-builtin">(</span><span class="cm-number">100</span><span class="cm-builtin">,</span> <span class="cm-number">50</span><span class="cm-builtin">,</span> <span class="cm-string">"solid"</span><span class="cm-builtin">,</span> <span class="cm-string">"lightgreen"</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">9</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">10</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">background</span> <span class="cm-builtin">=</span> <span class="cm-function-name">above</span><span class="cm-builtin">(</span><span class="cm-variable">sky</span><span class="cm-builtin">,</span> <span class="cm-variable">ground</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">11</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">12</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">sun</span> <span class="cm-builtin">=</span> <span class="cm-function-name">circle</span><span class="cm-builtin">(</span><span class="cm-number">20</span><span class="cm-builtin">,</span> <span class="cm-string">"solid"</span><span class="cm-builtin">,</span> <span class="cm-string">"yellow"</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">13</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">14</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">with-tree</span> <span class="cm-builtin">=</span> <span class="cm-function-name">put-image</span><span class="cm-builtin">(</span><span class="cm-variable">tree</span><span class="cm-builtin">,</span> <span class="cm-number">30</span><span class="cm-builtin">,</span> <span class="cm-number">50</span><span class="cm-builtin">,</span> <span class="cm-variable">background</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">15</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">scene</span> <span class="cm-builtin">=</span> <span class="cm-function-name">put-image</span><span class="cm-builtin">(</span><span class="cm-variable">sun</span><span class="cm-builtin">,</span> <span class="cm-number">100</span><span class="cm-builtin">,</span> <span class="cm-number">100</span><span class="cm-builtin">,</span> <span class="cm-variable">with-tree</span><span class="cm-builtin">)</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">16</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">17</div><div class="CodeMirror-gutter-elt" style="left: 29px; width: 10px;"><div class="CodeMirror-foldgutter-open CodeMirror-guttermarker-subtle"></div></div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">forest</span> <span class="cm-builtin">=</span> <span class="cm-function-name">beside-list</span><span class="cm-builtin">([</span><span class="cm-variable">list</span><span class="cm-builtin">:</span> <span class="cm-variable">tree</span><span class="cm-builtin">,</span> <span class="cm-variable">tree</span><span class="cm-builtin">,</span> <span class="cm-variable">tree</span><span class="cm-builtin">,</span> <span class="cm-variable">tree</span><span class="cm-builtin">])</span></span></pre></div><div style="position: relative;"><div class="CodeMirror-gutter-wrapper" style="left: -40px;"><div class="CodeMirror-linenumber CodeMirror-gutter-elt" style="left: 0px; width: 21px;">18</div></div><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div></div></div></div></div></div><div style="position: absolute; height: 50px; width: 1px; border-bottom: 0px solid transparent; top: 1176px;"></div><div class="CodeMirror-gutters" style="left: 0px; height: 1226px;"><div class="CodeMirror-gutter help-gutter"></div><div class="CodeMirror-gutter CodeMirror-linenumbers" style="width: 29px;"></div><div class="CodeMirror-gutter CodeMirror-foldgutter"></div></div></div><div class="warning-upper"></div><div class="warning-lower"></div></div></div>
+<!-- MODAL PROMPT (Adapted from W3Schools' example) -->
+<div id="promptModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3></h3>
+    </div>
+    <div class="modal-body">
+    </div>
+    <div class="modal-footer">
+      <button class="submit blueButton">Submit</button>
+      <button class="close blueButton">Close</button>
+    </div>
+  </div>
+</div>
+<div id="REPL" class="replContainer ui-resizable" role="region" aria-label="Interactions" style="padding-top: 40px;">
+<div id="handle" class="ui-resizable-handle ui-resizable-w"></div>
+<div class="repl" tabindex="-1" role="application"><div class="warning-upper"></div><div class="warning-lower"></div><div id="output" aria-hidden="true" class="cm-s-default"><div class="echo-container"><span class="repl-echo"><span aria-hidden="true" aria-label="REPL prompt" class="repl-prompt-sign"></span><textarea style="display: none;"></textarea><div class="CodeMirror cm-s-default"><div style="overflow: hidden; position: relative; width: 3px; height: 0px; top: 4px; left: 4px;"><textarea style="position: absolute; bottom: -1em; padding: 0px; width: 1px; height: 1em; outline: none;" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly="readonly" tabindex="0"></textarea></div><div class="CodeMirror-vscrollbar" tabindex="-1" cm-not-content="true" style="width: 18px; pointer-events: none;"><div style="min-width: 1px; height: 0px;"></div></div><div class="CodeMirror-hscrollbar" tabindex="-1" cm-not-content="true" style="height: 18px; pointer-events: none;"><div style="height: 100%; min-height: 1px; width: 0px;"></div></div><div class="CodeMirror-scrollbar-filler" cm-not-content="true"></div><div class="CodeMirror-gutter-filler" cm-not-content="true"></div><div class="CodeMirror-scroll" tabindex="-1" draggable="true"><div class="CodeMirror-sizer" style="margin-left: 0px; margin-bottom: 0px; border-right-width: 50px; min-height: 24px; min-width: 49px; padding-right: 0px; padding-bottom: 0px;"><div style="position: relative; top: 0px;"><div class="CodeMirror-lines" role="presentation"><div style="position: relative; outline: none;" role="presentation"><div class="CodeMirror-measure"><pre class="CodeMirror-line-like"><span>xxxxxxxxxx</span></pre></div><div class="CodeMirror-measure"></div><div style="position: relative; z-index: 1;"></div><div class="CodeMirror-cursors"><div class="CodeMirror-cursor" style="left: 4px; top: 0px; height: 16px;">&nbsp;</div></div><div class="CodeMirror-code" role="presentation"><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">scene</span></span></pre></div></div></div></div></div><div style="position: absolute; height: 50px; width: 1px; border-bottom: 0px solid transparent; top: 24px;"></div><div class="CodeMirror-gutters" style="display: none; height: 74px;"></div></div></div></span></div><div class="trace"><span class="trace">Trace #1</span><span class="replOutput" aria-label=" scene that is 100 by 100. children are: child 1:  an overlay: first image is  a solid light-blue rectangle of width 100 and height 50, second image is  a solid light-green rectangle of width 100 and height 50, aligning bottom-middle of first image with top-middle of second image, positioned at 0,0 . child 2:  an overlay: first image is  a solid dark-green triangle whose base is of length 60, with an angle of 120 degrees between it and a side of length 60, second image is  a solid brown square of size 20, aligning bottom-middle of first image with top-middle of second image, positioned at 0,14 . child 3:  a solid yellow circle of radius 20, positioned at 80,-20 "><canvas width="100" height="100" style="width: 100px; height: 100px;"></canvas></span></div><div class="echo-container"><span class="repl-echo"><span aria-hidden="true" aria-label="REPL prompt" class="repl-prompt-sign"></span><textarea style="display: none;"></textarea><div class="CodeMirror cm-s-default"><div style="overflow: hidden; position: relative; width: 3px; height: 0px; top: 4px; left: 4px;"><textarea style="position: absolute; bottom: -1em; padding: 0px; width: 1px; height: 1em; outline: none;" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly="readonly" tabindex="0"></textarea></div><div class="CodeMirror-vscrollbar" tabindex="-1" cm-not-content="true" style="width: 18px; pointer-events: none;"><div style="min-width: 1px; height: 0px;"></div></div><div class="CodeMirror-hscrollbar" tabindex="-1" cm-not-content="true" style="height: 18px; pointer-events: none;"><div style="height: 100%; min-height: 1px; width: 0px;"></div></div><div class="CodeMirror-scrollbar-filler" cm-not-content="true"></div><div class="CodeMirror-gutter-filler" cm-not-content="true"></div><div class="CodeMirror-scroll" tabindex="-1" draggable="true"><div class="CodeMirror-sizer" style="margin-left: 0px; margin-bottom: 0px; border-right-width: 50px; min-height: 24px; min-width: 57.4px; padding-right: 0px; padding-bottom: 0px;"><div style="position: relative; top: 0px;"><div class="CodeMirror-lines" role="presentation"><div style="position: relative; outline: none;" role="presentation"><div class="CodeMirror-measure"><pre class="CodeMirror-line-like"><span>xxxxxxxxxx</span></pre></div><div class="CodeMirror-measure"></div><div style="position: relative; z-index: 1;"></div><div class="CodeMirror-cursors"><div class="CodeMirror-cursor" style="left: 4px; top: 0px; height: 16px;">&nbsp;</div></div><div class="CodeMirror-code" role="presentation"><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span class="cm-variable">forest</span></span></pre></div></div></div></div></div><div style="position: absolute; height: 50px; width: 1px; border-bottom: 0px solid transparent; top: 24px;"></div><div class="CodeMirror-gutters" style="display: none; height: 74px;"></div></div></div></span></div><div class="trace"><span class="trace">Trace #2</span><span class="replOutput" aria-label=" an overlay: first image is  an overlay: first image is  an overlay: first image is  an overlay: first image is  a solid dark-green triangle whose base is of length 60, with an angle of 120 degrees between it and a side of length 60, second image is  a solid brown square of size 20, aligning bottom-middle of first image with top-middle of second image, second image is  an overlay: first image is  a solid dark-green triangle whose base is of length 60, with an angle of 120 degrees between it and a side of length 60, second image is  a solid brown square of size 20, aligning bottom-middle of first image with top-middle of second image, aligning center-right of first image with center-left of second image, second image is  an overlay: first image is  a solid dark-green triangle whose base is of length 60, with an angle of 120 degrees between it and a side of length 60, second image is  a solid brown square of size 20, aligning bottom-middle of first image with top-middle of second image, aligning center-right of first image with center-left of second image, second image is  an overlay: first image is  a solid dark-green triangle whose base is of length 60, with an angle of 120 degrees between it and a side of length 60, second image is  a solid brown square of size 20, aligning bottom-middle of first image with top-middle of second image, aligning center-right of first image with center-left of second image"><canvas width="240" height="72" style="width: 240px; height: 72px;"></canvas></span></div></div><div class="prompt-container" style="display: block;"><span class="repl-prompt" title="Enter Pyret code here"><span aria-hidden="true" aria-label="REPL prompt" class="repl-prompt-sign"></span><textarea aria-hidden="true" style="display: none;"></textarea><div class="CodeMirror cm-s-default CodeMirror-wrap"><div style="overflow: hidden; position: relative; width: 3px; height: 0px; top: 4px; left: 4px;"><textarea style="position: absolute; bottom: -1em; padding: 0px; width: 1px; height: 1em; outline: none;" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="0"></textarea></div><div class="CodeMirror-vscrollbar" tabindex="-1" cm-not-content="true" style="width: 18px; pointer-events: none; bottom: 0px;"><div style="min-width: 1px; height: 0px;"></div></div><div class="CodeMirror-hscrollbar" tabindex="-1" cm-not-content="true" style="height: 18px; pointer-events: none;"><div style="height: 100%; min-height: 1px; width: 0px;"></div></div><div class="CodeMirror-scrollbar-filler" cm-not-content="true"></div><div class="CodeMirror-gutter-filler" cm-not-content="true"></div><div class="CodeMirror-scroll" tabindex="-1" draggable="true"><div class="CodeMirror-sizer" style="margin-left: 0px; margin-bottom: 0px; border-right-width: 50px; min-height: 24px; padding-right: 0px; padding-bottom: 0px;"><div style="position: relative; top: 0px;"><div class="CodeMirror-lines" role="presentation"><div style="position: relative; outline: none;" role="presentation"><div class="CodeMirror-measure"><pre class="CodeMirror-line-like"><span>xxxxxxxxxx</span></pre></div><div class="CodeMirror-measure"></div><div style="position: relative; z-index: 1;"></div><div class="CodeMirror-cursors" style=""><div class="CodeMirror-cursor" style="left: 4px; top: 0px; height: 16px;">&nbsp;</div></div><div class="CodeMirror-code" role="presentation"><pre class=" CodeMirror-line " role="presentation"><span role="presentation"><span cm-text="">​</span></span></pre></div></div></div></div></div><div style="position: absolute; height: 50px; width: 1px; border-bottom: 0px solid transparent; top: 24px;"></div><div class="CodeMirror-gutters" style="display: none; height: 74px;"></div></div></div></span></div></div></div>
+<div id="help-keys">
+  <p><b>Press <kbd>Esc</kbd> to close this help window</b></p>
+  <ul>
+    <li><b><kbd>Ctrl</kbd>-<kbd>?</kbd></b> - Show this help</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>s</kbd></b> - Save</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>/</kbd> or <kbd>Cmd</kbd>-<kbd>/</kbd></b> - Toggle commenting</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>F</kbd> or <kbd>Cmd</kbd>-<kbd>F</kbd></b> - Find</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>G</kbd> or <kbd>Cmd</kbd>-<kbd>G</kbd></b> - Find next</li>
+    <li><b><kbd>Shift</kbd>-<kbd>Ctrl</kbd>-<kbd>G</kbd> or <kbd>Shift</kbd>-<kbd>Cmd</kbd>-<kbd>G</kbd></b> - Find previous</li>
+    <li><b><kbd>Shift</kbd>-<kbd>Ctrl</kbd>-<kbd>F</kbd> or <kbd>Cmd</kbd>-<kbd>Option</kbd>-<kbd>F</kbd></b> - Replace</li>
+    <li><b><kbd>Shift</kbd>-<kbd>Ctrl</kbd>-<kbd>R</kbd> or <kbd>Shift</kbd>-<kbd>Cmd</kbd>-<kbd>Option</kbd>-<kbd>F</kbd></b> - Replace all</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>M</kbd></b> - Toggle sizing of the editor window between 50% and last resize</li>
+    <li><b><kbd>F6</kbd>, <kbd>Shift</kbd>-<kbd>F6</kbd></b> - Cycle focus through regions</li>
+    <li><b><kbd>F7</kbd>, <kbd>Ctrl</kbd>-<kbd>Enter</kbd></b> - Run the definitions window</li>
+    <li><b><kbd>F11</kbd></b> - Insert image</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>Left</kbd></b> - Move cursor left by one word</li>
+    <li><b><kbd>Ctrl</kbd>-<kbd>Right</kbd></b> - Move cursor right by one word</li>
+    <li><b><kbd>Alt</kbd>-<kbd>Left</kbd></b> - If cursor is just before a right-parenthesis or <code>end</code>
+    keyword, move cursor left to matching delimiter; otherwise move cursor left by one word</li>
+    <li><b><kbd>Alt</kbd>-<kbd>Right</kbd></b> - Like <b><kbd>Alt</kbd>-<kbd>Left</kbd></b>, but moving right.</li>
+    <li><b><kbd>Esc</kbd>-<kbd>Left</kbd></b> - (two key sequence) synonym
+      for <b><kbd>Alt</kbd>-<kbd>Left</kbd></b>, in case <b><kbd>Alt</kbd></b> key is in use by browser</li>
+    <li><b><kbd>Esc</kbd>-<kbd>Right</kbd></b> - (two key sequence) synonym for <b><kbd>Alt</kbd>-<kbd>Right</kbd></b>.</li>
+  </ul>
+  <p><b>Toolbar region navigation</b></p>
+  <ul>
+    <li><b><kbd>Esc</kbd></b> - Exit toolbar submenu (if open) or region</li>
+    <li><b><kbd>Left</kbd>, <kbd>Right</kbd></b> - Traverse toolbar top-level menu</li>
+    <li><b><kbd>Up</kbd>, <kbd>Down</kbd></b> - Traverse toolbar submenus</li>
+  </ul>
+</div>
+<div id="doc-containment">
+<div id="doc-overlay" style="position: relative;" class="ui-draggable ui-resizable">
+  <div id="doc-bar"><div id="doc-close">✕</div></div>
+  <div id="doc-cover"></div>
+  <div id="doc-left" class="doc-handle ui-resizable-handle ui-resizable-w"></div>
+  <div id="doc-right" class="doc-handle ui-resizable-handle ui-resizable-e"></div>
+  <div id="doc-bottom" class="doc-handle ui-resizable-handle ui-resizable-s"></div>
+  <div id="doc-se-corner" class="doc-handle ui-resizable-handle ui-resizable-se"></div>
+  <div id="doc-sw-corner" class="doc-handle ui-resizable-handle ui-resizable-sw"></div>
+</div>
+</div>
+</div>
+<div id="footer">
+  <div id="welcome">
+    <span class="username-message">Programming as <span id="username" style="display: inline; padding: 0px;">a guest</span>.</span>
+  </div>
+  <div id="notification" class="notificationArea"></div>
+  <div id="announcements" class="screenreader-only" role="region" aria-label="Announcements" tabindex="-1">
+    <h2>Announcements</h2>
+    <ul id="announcementlist" aria-live="assertive" aria-relevant="additions" style="list-style: none;"><li>Pyret loaded and ready.</li>
+    </ul>
+  </div>
+</div>
+
+
+<script>
+var LOG_URL = "";
+var GIT_REV = "";
+var GIT_BRANCH = "";
+</script>
+
+<script src="editor_data/es6-shim_chvY.js"></script>
+<script src="editor_data/jquery.min_chvY.js"></script>
+<script src="editor_data/jquery-ui.min_chvY.js"></script>
+<script src="editor_data/editor-misc.min_chvY.js"></script>
+
+<script type="text/javascript" src="editor_data/loader_002_chvY.js"></script>
+<script>
+var apiKey = "";
+var appId = "";
+if(apiKey === "") { handleClientLoad(""); }
+function handleGoogLoad() {
+  if((window.parent !== window) || (!window.location.protocol.startsWith("http"))) {
+    var publicOnly = true;
+  }
+  else {
+    var publicOnly = false;
+  }
+  if(apiKey !== "") {
+    handleClientLoad(apiKey, publicOnly);
+  }
+}
+</script>
+<!-- Google API Loader (For picker) -->
+<!-- GAPI Client -->
+<script type="text/javascript" src="editor_data/client_chvY.js" gapi_processed="true"></script>
+<script>
+var POSTMESSAGE_ORIGIN = "*";
+console.log(window.performance.now());
+</script>
+<script src="editor_data/beforePyret_chvY.js"></script>
+<script>
+var IMAGE_PROXY_BYPASS = "true" === "true";
+var APP_BASE_URL = ".";
+var CSRF_TOKEN = "";
+$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+  var a = document.createElement("a");
+  a.href = options.url;
+  if(a.origin === APP_BASE_URL) {
+    jqXHR.setRequestHeader('X-CSRF-Token', CSRF_TOKEN);
+  }
+});
+</script>
+<script src="editor_data/events_chvY.js"></script>
+<script>
+var URL_FILE_MODE = window.URL_FILE_MODE = "all-remote";
+</script>
+
+  </main>
+
+
+<script src="editor_data/cpo-main.jarr_chvY.js" type="text/javascript" crossorigin="anonymous"></script></body></html>
