@@ -2,6 +2,15 @@
 .env.local
 data/*.sqlite
 data/*.sqlite-*
+eval-world-*.json
+tim
+__pycache__/
+**/__pycache__/
+test-results/
+
+# local clones, not part of this repo
+pyret-lang/
+d2/
 
 # node files
 node_modules
@@ -17,7 +26,3 @@ examples/electron/*win32*
 RC-505_e02_W.pdf
 */.DS_Store
 **/.DS_Store
-pyret-lang/build
-Pyret-test1_files/
-test-results/studio/
-test-results/sqlite-roundtrip/
