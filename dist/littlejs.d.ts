@@ -84,6 +84,8 @@ declare module "littlejsengine" {
      *  @default 1/60
      *  @memberof Engine */
     export const timeDelta: number;
+    /** Set time scale for physics step (e.g. 0.5 = half speed). Use 1 for normal. */
+    export function setTimeScale(scale: number): void;
     /** Array containing all engine objects
      *  @type {Array<EngineObject>}
      *  @memberof Engine */
@@ -3873,6 +3875,11 @@ declare module "littlejsengine" {
         bodyTypeKinematic: any;
         /** @property {number} - Dynamic, positive mass, non-zero velocity determined by forces, moved by solver */
         bodyTypeDynamic: any;
+        /** @property {Function|undefined} - Optional contact PreSolve callback */
+        preSolveCallback: Function | undefined;
+        /** Set an optional PreSolve callback
+         *  @param {Function|undefined} callback */
+        setPreSolveCallback(callback: Function | undefined): void;
         /** Step the physics world simulation
          *  @param {number} [frames] */
         step(frames?: number): void;
@@ -3913,7 +3920,7 @@ declare module "littlejsengine" {
          *  @param {number} [lineWidth]
          *  @param {boolean} [useWebGL=glEnable]
          *  @param {CanvasRenderingContext2D} [context] */
-        drawFixture(fixture: any, pos: Vector2, angle: number, color?: Color, lineColor?: Color, lineWidth?: number, useWebgl: any, context?: CanvasRenderingContext2D): void;
+        drawFixture(fixture: any, pos: Vector2, angle: number, color?: Color, lineColor?: Color, lineWidth?: number, useWebgl?: any, context?: CanvasRenderingContext2D): void;
         /** converts a box2d vec2 to a Vector2
          *  @param {Object} v */
         vec2From(v: any): Vector2;
@@ -4300,6 +4307,12 @@ declare module "littlejsengine" {
         /** Gets the joint frequency in Hertz
          *  @return {number} */
         getFrequency(): number;
+        /** Set the damping ratio (0 = undamped, 1 = critical, >1 = overdamped)
+         *  @param {number} ratio */
+        setDampingRatio(ratio: number): void;
+        /** Get the damping ratio
+         *  @return {number} */
+        getDampingRatio(): number;
     }
     /**
      * Box2D Distance Joint

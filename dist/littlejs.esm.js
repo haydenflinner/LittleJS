@@ -29,7 +29,7 @@
  *  @type {string}
  *  @default
  *  @memberof Engine */
-const engineName = 'LittleJS';
+const engineName = 'Game';
 
 /** Version of engine
  *  @type {string}
@@ -48,6 +48,15 @@ const frameRate = 60;
  *  @default 1/60
  *  @memberof Engine */
 const timeDelta = 1/frameRate;
+
+/** Time scale multiplier for physics step (e.g. 0.5 = half speed). Default 1.
+ *  @type {number}
+ *  @memberof Engine */
+let timeScale = 1;
+/** Set time scale for physics step. Use 1 for normal speed, values below 1 for slow-mo.
+ *  @param {number} scale
+ *  @memberof Engine */
+function setTimeScale(scale) { timeScale = scale; }
 
 /** Array containing all engine objects
  *  @type {Array<EngineObject>}
@@ -5376,6 +5385,18 @@ function inputInit()
 
     function onKeyDown(e)
     {
+        function isTextInput(element)
+        {
+            const tag = element?.tagName;
+            const editable = element?.isContentEditable;
+            return editable || ['INPUT','TEXTAREA','SELECT'].includes(tag);
+        }
+
+        // When a text field (e.g. Tweakpane textarea) has focus, ignore the key entirely
+        // so it is not seen by the game input system.
+        if (isTextInput(e.target) || isTextInput(document.activeElement))
+            return;
+
         if (!e.repeat)
         {
             isUsingGamepad = false;
@@ -5390,9 +5411,6 @@ function inputInit()
         // don't break browser shortcuts
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        // don't interfere with user typing into UI fields
-        if (isTextInput(e.target) || isTextInput(document.activeElement)) return;
-
         // fix browser setting "Search for text when you start typing"
         const printable = typeof e.key === 'string' && e.key.length === 1;
 
@@ -5406,13 +5424,6 @@ function inputInit()
         ];
         if (preventDefaultKeys.includes(e.code) || printable)
             e.preventDefault();
-                    
-        function isTextInput(element)
-        {
-            const tag = element?.tagName;
-            const editable = element?.isContentEditable;
-            return editable || ['INPUT','TEXTAREA','SELECT'].includes(tag);
-        }
     }
     function onKeyUp(e)
     {
@@ -11366,7 +11377,7 @@ class Box2dObject extends EngineObject
      *  @param {Vector2} acceleration
      *  @param {Vector2} [pos] */
     applyAcceleration(acceleration, pos)
-    { 
+    {
         pos ||= this.getCenterOfMass();
         this.setAwake();
         this.body.ApplyLinearImpulse(box2d.vec2dTo(acceleration), box2d.vec2dTo(pos));
@@ -11683,14 +11694,22 @@ class Box2dTargetJoint extends Box2dJoint
     /** Sets the joint frequency in Hertz
      *  @param {number} hz */
     setFrequency(hz) { this.box2dJoint.SetFrequency(hz); }
-    
+
     /** Gets the joint frequency in Hertz
      *  @return {number} */
     getFrequency() { return this.box2dJoint.GetFrequency(); }
+
+    /** Set the damping ratio (0 = undamped, 1 = critical, >1 = overdamped)
+     *  @param {number} ratio */
+    setDampingRatio(ratio) { this.box2dJoint.SetDampingRatio(ratio); }
+
+    /** Get the damping ratio
+     *  @return {number} */
+    getDampingRatio() { return this.box2dJoint.GetDampingRatio(); }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-/** 
+/**
  * Box2D Distance Joint
  * - Constrains two points on two objects to remain at a fixed distance
  * - You can view this as a massless, rigid rod
@@ -12463,6 +12482,9 @@ class Box2dPlugin
         /** @property {number} - Dynamic, positive mass, non-zero velocity determined by forces, moved by solver */
         this.bodyTypeDynamic = instance.b2_dynamicBody;
 
+        /** @property {Function|undefined} - Optional contact PreSolve callback */
+        this.preSolveCallback = undefined;
+
         // setup contact listener
         const listener = new box2d.instance.JSContactListener();
         listener.BeginContact = function(contactPtr)
@@ -12485,9 +12507,29 @@ class Box2dPlugin
             objectA.endContact(objectB);
             objectB.endContact(objectA);
         };
-        listener.PreSolve  = function() {};
+        listener.PreSolve  = function(contactPtr, oldManifoldPtr)
+        {
+            // Optional hook for collision filtering (e.g. disable contacts based on game state).
+            // PreSolve runs while the world is locked; do not create/destroy bodies or joints here.
+            const cb = box2d && box2d.preSolveCallback;
+            if (!cb)
+                return;
+            const contact  = box2d.instance.wrapPointer(contactPtr, box2d.instance.b2Contact);
+            const fixtureA = contact.GetFixtureA();
+            const fixtureB = contact.GetFixtureB();
+            const objectA  = fixtureA.GetBody().object;
+            const objectB  = fixtureB.GetBody().object;
+            cb(contact, fixtureA, fixtureB, objectA, objectB, oldManifoldPtr);
+        };
         listener.PostSolve = function() {};
         box2d.world.SetContactListener(listener);
+    }
+
+    /** Set an optional PreSolve callback
+     *  @param {Function|undefined} callback */
+    setPreSolveCallback(callback)
+    {
+        this.preSolveCallback = callback;
     }
 
     /** Step the physics world simulation
@@ -12495,8 +12537,9 @@ class Box2dPlugin
     step(frames=1)
     {
         box2d.world.SetGravity(box2d.vec2dTo(gravity));
+        const stepDt = timeDelta * timeScale;
         for (let i=frames; i--;)
-            box2d.world.Step(timeDelta, this.velocityIterations, this.positionIterations);
+            box2d.world.Step(stepDt, this.velocityIterations, this.positionIterations);
     }
 
     ///////////////////////////////////////////////////////////////////////////////
@@ -13018,6 +13061,7 @@ export
     engineVersion,
     frameRate,
     timeDelta,
+    setTimeScale,
     engineObjects,
     frame,
     time,

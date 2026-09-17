@@ -528,7 +528,7 @@ class Box2dObject extends EngineObject
      *  @param {Vector2} acceleration
      *  @param {Vector2} [pos] */
     applyAcceleration(acceleration, pos)
-    { 
+    {
         pos ||= this.getCenterOfMass();
         this.setAwake();
         this.body.ApplyLinearImpulse(box2d.vec2dTo(acceleration), box2d.vec2dTo(pos));
@@ -845,14 +845,22 @@ class Box2dTargetJoint extends Box2dJoint
     /** Sets the joint frequency in Hertz
      *  @param {number} hz */
     setFrequency(hz) { this.box2dJoint.SetFrequency(hz); }
-    
+
     /** Gets the joint frequency in Hertz
      *  @return {number} */
     getFrequency() { return this.box2dJoint.GetFrequency(); }
+
+    /** Set the damping ratio (0 = undamped, 1 = critical, >1 = overdamped)
+     *  @param {number} ratio */
+    setDampingRatio(ratio) { this.box2dJoint.SetDampingRatio(ratio); }
+
+    /** Get the damping ratio
+     *  @return {number} */
+    getDampingRatio() { return this.box2dJoint.GetDampingRatio(); }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-/** 
+/**
  * Box2D Distance Joint
  * - Constrains two points on two objects to remain at a fixed distance
  * - You can view this as a massless, rigid rod
@@ -1625,6 +1633,9 @@ class Box2dPlugin
         /** @property {number} - Dynamic, positive mass, non-zero velocity determined by forces, moved by solver */
         this.bodyTypeDynamic = instance.b2_dynamicBody;
 
+        /** @property {Function|undefined} - Optional contact PreSolve callback */
+        this.preSolveCallback = undefined;
+
         // setup contact listener
         const listener = new box2d.instance.JSContactListener();
         listener.BeginContact = function(contactPtr)
@@ -1647,9 +1658,29 @@ class Box2dPlugin
             objectA.endContact(objectB);
             objectB.endContact(objectA);
         };
-        listener.PreSolve  = function() {};
+        listener.PreSolve  = function(contactPtr, oldManifoldPtr)
+        {
+            // Optional hook for collision filtering (e.g. disable contacts based on game state).
+            // PreSolve runs while the world is locked; do not create/destroy bodies or joints here.
+            const cb = box2d && box2d.preSolveCallback;
+            if (!cb)
+                return;
+            const contact  = box2d.instance.wrapPointer(contactPtr, box2d.instance.b2Contact);
+            const fixtureA = contact.GetFixtureA();
+            const fixtureB = contact.GetFixtureB();
+            const objectA  = fixtureA.GetBody().object;
+            const objectB  = fixtureB.GetBody().object;
+            cb(contact, fixtureA, fixtureB, objectA, objectB, oldManifoldPtr);
+        };
         listener.PostSolve = function() {};
         box2d.world.SetContactListener(listener);
+    }
+
+    /** Set an optional PreSolve callback
+     *  @param {Function|undefined} callback */
+    setPreSolveCallback(callback)
+    {
+        this.preSolveCallback = callback;
     }
 
     /** Step the physics world simulation
@@ -1657,8 +1688,9 @@ class Box2dPlugin
     step(frames=1)
     {
         box2d.world.SetGravity(box2d.vec2dTo(gravity));
+        const stepDt = timeDelta * timeScale;
         for (let i=frames; i--;)
-            box2d.world.Step(timeDelta, this.velocityIterations, this.positionIterations);
+            box2d.world.Step(stepDt, this.velocityIterations, this.positionIterations);
     }
 
     ///////////////////////////////////////////////////////////////////////////////

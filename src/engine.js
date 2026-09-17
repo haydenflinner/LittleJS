@@ -26,7 +26,7 @@
  *  @type {string}
  *  @default
  *  @memberof Engine */
-const engineName = 'LittleJS';
+const engineName = 'Game';
 
 /** Version of engine
  *  @type {string}
@@ -45,6 +45,15 @@ const frameRate = 60;
  *  @default 1/60
  *  @memberof Engine */
 const timeDelta = 1/frameRate;
+
+/** Time scale multiplier for physics step (e.g. 0.5 = half speed). Default 1.
+ *  @type {number}
+ *  @memberof Engine */
+let timeScale = 1;
+/** Set time scale for physics step. Use 1 for normal speed, values below 1 for slow-mo.
+ *  @param {number} scale
+ *  @memberof Engine */
+function setTimeScale(scale) { timeScale = scale; }
 
 /** Array containing all engine objects
  *  @type {Array<EngineObject>}

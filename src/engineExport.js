@@ -10,6 +10,8 @@ export
     engineVersion,
     frameRate,
     timeDelta,
+    timeScale,
+    setTimeScale,
     engineObjects,
     frame,
     time,

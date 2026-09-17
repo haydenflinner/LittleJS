@@ -331,6 +331,18 @@ function inputInit()
 
     function onKeyDown(e)
     {
+        function isTextInput(element)
+        {
+            const tag = element?.tagName;
+            const editable = element?.isContentEditable;
+            return editable || ['INPUT','TEXTAREA','SELECT'].includes(tag);
+        }
+
+        // When a text field (including Tweakpane textareas) has focus, ignore the key
+        // entirely so it is not seen by the game input system.
+        if (isTextInput(e.target) || isTextInput(document.activeElement))
+            return;
+
         if (!e.repeat)
         {
             isUsingGamepad = false;
@@ -345,9 +357,6 @@ function inputInit()
         // don't break browser shortcuts
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        // don't interfere with user typing into UI fields
-        if (isTextInput(e.target) || isTextInput(document.activeElement)) return;
-
         // fix browser setting "Search for text when you start typing"
         const printable = typeof e.key === 'string' && e.key.length === 1;
 
@@ -361,13 +370,6 @@ function inputInit()
         ];
         if (preventDefaultKeys.includes(e.code) || printable)
             e.preventDefault();
-                    
-        function isTextInput(element)
-        {
-            const tag = element?.tagName;
-            const editable = element?.isContentEditable;
-            return editable || ['INPUT','TEXTAREA','SELECT'].includes(tag);
-        }
     }
     function onKeyUp(e)
     {
