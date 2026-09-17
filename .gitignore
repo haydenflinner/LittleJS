@@ -1,3 +1,8 @@
+.env
+.env.local
+data/*.sqlite
+data/*.sqlite-*
+
 # node files
 node_modules
 package-lock.json
@@ -8,3 +13,11 @@ examples/starter/*.zip
 examples/typescript/build
 examples/electron/build
 examples/electron/*win32*
+
+RC-505_e02_W.pdf
+*/.DS_Store
+**/.DS_Store
+pyret-lang/build
+Pyret-test1_files/
+test-results/studio/
+test-results/sqlite-roundtrip/
