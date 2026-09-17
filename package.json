@@ -30,9 +30,13 @@
   },
   "homepage": "https://github.com/KilledByAPixel/LittleJS",
   "scripts": {
-    "build": "node src/engineBuild.mjs"
+    "build": "node src/engineBuild.mjs",
+    "test:unit": "node --test test/logic/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "bestzip": "^2.2.1",
     "electron": "^38.2.0",
     "electron-packager": "^17.1.2",
@@ -40,5 +44,8 @@
     "roadroller": "~2.1.0",
     "typescript": "~5.1.6",
     "uglify-js": "~3.17.4"
+  },
+  "dependencies": {
+    "pyret-embed": "^0.1.5"
   }
 }
