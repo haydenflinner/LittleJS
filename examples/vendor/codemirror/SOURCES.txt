@@ -1,0 +1,9 @@
+CodeMirror 6.65.7, vendored for the LittleJS example browser.
+
+MIT, originally https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/
+
+  codemirror.min.js
+  codemirror.min.css
+  addon/edit/matchbrackets.js
+  mode/javascript/javascript.min.js
+  theme/*.min.css

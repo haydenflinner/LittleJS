@@ -1,0 +1,42 @@
+Vendored third-party files used by examples/game (no CDN at runtime).
+
+tone@14.8.49
+  Tone.js, Tone.js.LICENSE.txt
+  MIT, https://unpkg.com/tone@14.8.49/build/Tone.js
+
+@tensorflow/tfjs@1.7.4
+  tf.min.js
+  Apache-2.0, https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js
+
+tweakpane@4.0.5
+  tweakpane.min.js
+  MIT, https://cdn.jsdelivr.net/npm/tweakpane@4.0.5/dist/tweakpane.min.js
+
+sexpr-plus@7.0.0
+  sexpr-plus.esm.js (jsDelivr ESM bundle)
+  MIT, https://cdn.jsdelivr.net/npm/sexpr-plus/+esm
+
+pdfjs-dist@4.7.76
+  pdfjs/pdf.min.mjs, pdfjs/pdf.worker.min.mjs
+  Apache-2.0, https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/
+
+jquery@3.7.1
+  jquery-3.7.1.min.js
+  MIT, https://code.jquery.com/jquery-3.7.1.min.js
+
+DataTables 3.0.1 bundle (slideshow UI)
+  datatables/datatables.min.js, datatables/datatables.min.css
+  MIT, previously cdn.datatables.net custom download
+  (moment-2.29.4, jszip-3.10.1, plus DataTables extensions)
+
+DataTables 2.0.0 (slideshow demo pages)
+  datatables-demo/datatables.min.js, datatables-demo/datatables.min.css
+  MIT, https://cdn.datatables.net/v/dt/dt-2.0.0/
+
+Tone.js Salamander piano samples
+  salamander/*.mp3
+  https://tonejs.github.io/audio/salamander/
+
+R-VAE decoder models
+  rvae/trap/, rvae/footwork/
+  https://github.com/vigliensoni/R-VAE-models

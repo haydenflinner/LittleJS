@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Slideshow System Demo</title>
+
+    <!-- DataTables CSS -->
+    <link href="vendor/datatables-demo/datatables.min.css" rel="stylesheet">
+
+    <!-- jQuery (required for DataTables) -->
+    <script src="vendor/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="vendor/datatables-demo/datatables.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 {
+            color: #0e639c;
+        }
+        .instructions {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .instructions h2 {
+            margin-top: 0;
+            color: #4a9eff;
+        }
+        .instructions ol {
+            line-height: 1.8;
+        }
+        .instructions code {
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #ffcc00;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px 10px 10px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        .status {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #0e639c;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 Slideshow System Demo</h1>
+
+    <div class="instructions">
+        <h2>Quick Start</h2>
+        <ol>
+            <li>Click <strong>"Create New Slideshow"</strong> below</li>
+            <li><strong>Upload an image</strong>: Click <code>📁 Upload Image</code> button (or paste Ctrl+V)</li>
+            <li>Click <strong>"✂ Add Hotspot"</strong> button</li>
+            <li><strong>Click and drag</strong> to select a region (e.g., around the NAND gate)</li>
+            <li>Choose action: <code>1</code> for Code, <code>2</code> for Table, etc.</li>
+            <li>Enter the content (e.g., <code>symbol(nand)</code>)</li>
+            <li>Toggle to <strong>Present mode</strong> and click the hotspot!</li>
+        </ol>
+
+        <h2>Keyboard Shortcuts</h2>
+        <ul>
+            <li><code>→</code> or <code>Space</code> - Next slide</li>
+            <li><code>←</code> - Previous slide</li>
+            <li><code>ESC</code> - Cancel selection or exit slideshow</li>
+            <li><code>Ctrl+V</code> - Paste image as new slide</li>
+        </ul>
+
+        <h2>Features</h2>
+        <ul>
+            <li>✅ Paste images directly</li>
+            <li>✅ Rectangular hotspot selection</li>
+            <li>✅ Link to Pyret code</li>
+            <li>✅ Link to tables</li>
+            <li>✅ Link to programs</li>
+            <li>✅ Link to other slides</li>
+            <li>✅ Edit vs Present modes</li>
+            <li>✅ Save/load from localStorage</li>
+            <li>🔄 Coming: PyretMinigame integration</li>
+            <li>🔄 Coming: Live data views</li>
+            <li>🔄 Coming: Polygon selection (lasso)</li>
+        </ul>
+    </div>
+
+    <div>
+        <button onclick="createNew()">🎨 Create New Slideshow</button>
+        <button onclick="loadExample()">📖 Load Example (Nand to Tetris)</button>
+        <button onclick="testSave()">💾 Test Save/Load</button>
+    </div>
+
+    <div class="status" id="status">
+        Ready! Click "Create New Slideshow" to start.
+    </div>
+
+    <script type="module">
+        import {
+            Slideshow,
+            Slide,
+            Hotspot,
+            HotspotAction,
+            createNewSlideshow,
+            loadSlideshow
+        } from './slideshowSystem.js';
+
+        window.createNew = function() {
+            const viewer = createNewSlideshow("My Presentation");
+            document.getElementById('status').textContent =
+                '✅ Slideshow opened! Paste an image (Ctrl+V) or click "+ Add Slide"';
+        };
+
+        window.loadExample = function() {
+            // Create example slideshow with Nand to Tetris structure
+            const slideshow = new Slideshow("Nand to Tetris");
+
+            // Create first slide (you'll paste the actual image)
+            const slide1 = new Slide("Introduction");
+            slideshow.addSlide(slide1);
+
+            // Create second slide
+            const slide2 = new Slide("Detailed View");
+            slideshow.addSlide(slide2);
+
+            document.getElementById('status').innerHTML =
+                `<strong>Example slideshow created!</strong><br>
+                - Paste the Nand to Tetris image (Ctrl+V)<br>
+                - Then add hotspots with the scissors tool<br>
+                - Try: NAND gate → Code, Truth table → Table, Phone → Program`;
+
+            const viewer = createNewSlideshow("Nand to Tetris");
+        };
+
+        window.testSave = function() {
+            // Create a test slideshow
+            const slideshow = new Slideshow("Test Presentation");
+
+            const slide = new Slide("Test Slide");
+
+            // Add a test hotspot
+            const hotspot = new Hotspot(
+                100, 100, 200, 150,
+                HotspotAction.code('print("Hello from saved slideshow!")')
+            );
+            slide.addHotspot(hotspot);
+
+            slideshow.addSlide(slide);
+
+            // Save it
+            slideshow.save();
+
+            alert('Saved test slideshow!\n\nNow loading it back...');
+
+            // Load it back
+            const loaded = Slideshow.load("Test Presentation");
+            if (loaded) {
+                document.getElementById('status').innerHTML =
+                    `✅ <strong>Save/Load works!</strong><br>
+                    Loaded slideshow: "${loaded.title}"<br>
+                    Slides: ${loaded.slides.length}<br>
+                    Hotspots in slide 1: ${loaded.slides[0].hotspots.length}`;
+
+                // Open it
+                import('./slideshowSystem.js').then(module => {
+                    module.openSlideshow(loaded);
+                });
+            }
+        };
+
+        // Log to console
+        console.log('Slideshow System Demo loaded!');
+        console.log('Functions available:');
+        console.log('- createNew() - Create new slideshow');
+        console.log('- loadExample() - Load example structure');
+        console.log('- testSave() - Test save/load functionality');
+    </script>
+</body>
+</html>

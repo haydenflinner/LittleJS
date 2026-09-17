@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Presentations in Game World</title>
+
+    <!-- DataTables -->
+    <link href="vendor/datatables-demo/datatables.min.css" rel="stylesheet">
+    <script src="vendor/jquery-3.7.1.min.js"></script>
+    <script src="vendor/datatables-demo/datatables.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: monospace;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h3>🎨 Presentations in Game World</h3>
+        <p><strong>Walk up to a PC and double-click</strong> to open its presentation!</p>
+        <ul>
+            <li><strong>WASD</strong> - Move around</li>
+            <li><strong>Double-click PC</strong> - Open slideshow</li>
+            <li><strong>ESC / EXIT</strong> - Close slideshow</li>
+        </ul>
+        <p style="color: #888; font-size: 12px;">
+            Three presentation PCs in the world:<br>
+            • Welcome (intro)<br>
+            • NAND to Tetris<br>
+            • Data Tables
+        </p>
+    </div>
+
+    <script type="module">
+        import * as LJS from '../../dist/littlejs.esm.js';
+        import { updateActiveMinigame } from './minigameSystem.js';
+        import { createExamplePresentationPC } from './presentationPC.js';
+
+        const { vec2, rgb, setCameraPos, setCameraScale, setPaused,
+                drawRect, worldToScreen, drawTextScreen, engineInit } = LJS;
+
+        // Make LittleJS global for minigame system
+        window.LJS = LJS;
+
+        // Game state
+        const pcs = [];
+        let player;
+
+        function gameInit() {
+            // Set up camera
+            setCameraPos(vec2(0, 0));
+            setCameraScale(32);
+
+            // Create player (simple box)
+            player = new LJS.EngineObject(vec2(0, 2), vec2(0.8, 0.8));
+            player.color = rgb(0.3, 0.8, 1);
+
+            // Create presentation PCs
+            const presentations = [
+                { type: 'intro', pos: vec2(-6, 0), name: 'WELCOME' },
+                { type: 'nand', pos: vec2(0, 0), name: 'NAND→TETRIS' },
+                { type: 'data', pos: vec2(6, 0), name: 'DATA TABLES' }
+            ];
+
+            presentations.forEach(({ type, pos, name }) => {
+                const pc = createExamplePresentationPC(pos, type);
+                pc.name = name;
+                pcs.push(pc);
+            });
+
+            console.log('Game initialized with', pcs.length, 'presentation PCs');
+        }
+
+        function gameUpdate() {
+            // Update active minigame (if any)
+            updateActiveMinigame();
+
+            // Player movement (WASD)
+            if (!window.activeMinigame) {
+                const speed = 0.1;
+                const vel = vec2(0, 0);
+
+                if (LJS.keyIsDown('KeyW')) vel.y += speed;
+                if (LJS.keyIsDown('KeyS')) vel.y -= speed;
+                if (LJS.keyIsDown('KeyA')) vel.x -= speed;
+                if (LJS.keyIsDown('KeyD')) vel.x += speed;
+
+                player.pos = player.pos.add(vel);
+            }
+        }
+
+        function gameUpdatePost() {
+            // Nothing needed
+        }
+
+        function gameRender() {
+            // Draw ground
+            drawRect(vec2(0, -1), vec2(30, 1), rgb(0.3, 0.3, 0.3));
+
+            // Draw player
+            if (!window.activeMinigame) {
+                // Player is handled by EngineObject system
+            }
+        }
+
+        function gameRenderPost() {
+            // Don't draw labels when minigame is active
+            if (window.activeMinigame) return;
+
+            // Draw PC labels
+            pcs.forEach(pc => {
+                const screenPos = worldToScreen(pc.pos.add(vec2(0, 2)));
+                drawTextScreen(
+                    pc.name,
+                    screenPos,
+                    28,
+                    rgb(1, 1, 1),
+                    0,
+                    undefined,
+                    'center'
+                );
+            });
+
+            // Draw instructions near player
+            const playerScreen = worldToScreen(player.pos.add(vec2(0, -2)));
+            drawTextScreen(
+                'Double-click PCs to present!',
+                playerScreen,
+                20,
+                rgb(1, 1, 0),
+                0,
+                undefined,
+                'center'
+            );
+        }
+
+        // Start LittleJS
+        engineInit(
+            gameInit,
+            gameUpdate,
+            gameUpdatePost,
+            gameRender,
+            gameRenderPost
+        );
+
+        console.log('Presentation in World Demo loaded!');
+    </script>
+</body>
+</html>

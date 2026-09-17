@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Slideshow Integration Test</title>
+
+    <!-- DataTables -->
+    <link href="vendor/datatables-demo/datatables.min.css" rel="stylesheet">
+    <script src="vendor/jquery-3.7.1.min.js"></script>
+    <script src="vendor/datatables-demo/datatables.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 { color: #0e639c; }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px 10px 10px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        button:hover { background: #1177bb; }
+        .status {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #0e639c;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 Slideshow Integration Test</h1>
+
+    <div class="status">
+        <h2>✨ New Features:</h2>
+        <ul>
+            <li>✅ <strong>No more ugly dialogs!</strong> - Beautiful modals instead</li>
+            <li>✅ <strong>PyretMinigame integration</strong> - Code hotspots actually run Pyret!</li>
+            <li>✅ <strong>DataTables for tables</strong> - Sortable, searchable tables</li>
+            <li>✅ <strong>Program selection</strong> - Choose from Counter, Spinner, Clicker, Pong</li>
+            <li>✅ <strong>Smooth transitions</strong> - Slideshow hides when Pyret runs</li>
+        </ul>
+    </div>
+
+    <div>
+        <button onclick="testEverything()">🚀 Test All Features</button>
+        <button onclick="createEmpty()">📄 Create Empty Slideshow</button>
+    </div>
+
+    <div class="status" id="status">
+        Click "Test All Features" to see everything working!
+    </div>
+
+    <script type="module">
+        // Catch all errors
+        window.addEventListener('error', (e) => {
+            console.error('WINDOW ERROR:', e.error);
+            console.error('Message:', e.message);
+            console.error('Filename:', e.filename);
+            console.error('Line:', e.lineno);
+            e.preventDefault(); // Prevent default error handling
+        });
+
+        window.addEventListener('unhandledrejection', (e) => {
+            console.error('UNHANDLED PROMISE REJECTION:', e.reason);
+            e.preventDefault();
+        });
+
+        import {
+            Slideshow,
+            Slide,
+            Hotspot,
+            HotspotAction,
+            createNewSlideshow,
+            openSlideshow
+        } from './slideshowSystem.js';
+
+        window.createEmpty = function() {
+            createNewSlideshow("My Presentation");
+        };
+
+        window.testEverything = async function() {
+            document.getElementById('status').innerHTML = 'Creating test slideshow...';
+
+            // Create slideshow
+            const slideshow = new Slideshow("Integration Test");
+
+            // ========================================
+            // SLIDE 1: Code Examples
+            // ========================================
+            const slide1 = new Slide("Code Examples");
+
+            // Create a canvas for the slide background
+            const canvas1 = document.createElement('canvas');
+            canvas1.width = 1920;
+            canvas1.height = 1080;
+            const ctx1 = canvas1.getContext('2d');
+
+            // Draw background
+            ctx1.fillStyle = '#2a3f5f';
+            ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
+
+            // Title
+            ctx1.fillStyle = '#fff';
+            ctx1.font = 'bold 72px monospace';
+            ctx1.fillText('Pyret Code Examples', 100, 150);
+
+            // Hotspot regions (draw boxes to indicate)
+            ctx1.strokeStyle = '#ffcc00';
+            ctx1.lineWidth = 3;
+
+            // Box 1: Hello World
+            ctx1.strokeRect(100, 250, 500, 300);
+            ctx1.font = '36px monospace';
+            ctx1.fillText('Click here:', 120, 300);
+            ctx1.font = '24px monospace';
+            ctx1.fillStyle = '#aaa';
+            ctx1.fillText('Run Hello World', 120, 350);
+
+            // Box 2: Math
+            ctx1.strokeRect(700, 250, 500, 300);
+            ctx1.fillStyle = '#fff';
+            ctx1.font = '36px monospace';
+            ctx1.fillText('Click here:', 720, 300);
+            ctx1.font = '24px monospace';
+            ctx1.fillStyle = '#aaa';
+            ctx1.fillText('Do Math', 720, 350);
+
+            // Box 3: Counter Program
+            ctx1.strokeRect(1300, 250, 500, 300);
+            ctx1.fillStyle = '#fff';
+            ctx1.font = '36px monospace';
+            ctx1.fillText('Click here:', 1320, 300);
+            ctx1.font = '24px monospace';
+            ctx1.fillStyle = '#aaa';
+            ctx1.fillText('Run Counter', 1320, 350);
+
+            slide1.setBackground(canvas1.toDataURL());
+
+            // Add hotspots
+            slide1.addHotspot(new Hotspot(
+                100, 250, 500, 300,
+                HotspotAction.code('print("Hello from Pyret!")')
+            ));
+
+            slide1.addHotspot(new Hotspot(
+                700, 250, 500, 300,
+                HotspotAction.code('2 + 2')
+            ));
+
+            slide1.addHotspot(new Hotspot(
+                1300, 250, 500, 300,
+                HotspotAction.program('counter')
+            ));
+
+            slideshow.addSlide(slide1);
+
+            // ========================================
+            // SLIDE 2: Table Example
+            // ========================================
+            const slide2 = new Slide("Table Example");
+
+            const canvas2 = document.createElement('canvas');
+            canvas2.width = 1920;
+            canvas2.height = 1080;
+            const ctx2 = canvas2.getContext('2d');
+
+            ctx2.fillStyle = '#2f4f4f';
+            ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
+
+            ctx2.fillStyle = '#fff';
+            ctx2.font = 'bold 72px monospace';
+            ctx2.fillText('Data Table Example', 100, 150);
+
+            // Hotspot indicator
+            ctx2.strokeStyle = '#ffcc00';
+            ctx2.lineWidth = 3;
+            ctx2.strokeRect(400, 350, 1100, 500);
+
+            ctx2.font = '36px monospace';
+            ctx2.fillText('Click to see interactive table', 450, 420);
+
+            slide2.setBackground(canvas2.toDataURL());
+
+            slide2.addHotspot(new Hotspot(
+                400, 350, 1100, 500,
+                HotspotAction.table(`table: name, age, language
+  row: "Alice", 25, "Pyret"
+  row: "Bob", 30, "JavaScript"
+  row: "Charlie", 22, "Python"
+  row: "Diana", 28, "Rust"
+end`)
+            ));
+
+            slideshow.addSlide(slide2);
+
+            // ========================================
+            // SLIDE 3: Navigation Test
+            // ========================================
+            const slide3 = new Slide("Navigation");
+
+            const canvas3 = document.createElement('canvas');
+            canvas3.width = 1920;
+            canvas3.height = 1080;
+            const ctx3 = canvas3.getContext('2d');
+
+            ctx3.fillStyle = '#4a4a4a';
+            ctx3.fillRect(0, 0, canvas3.width, canvas3.height);
+
+            ctx3.fillStyle = '#fff';
+            ctx3.font = 'bold 72px monospace';
+            ctx3.fillText('Navigation Example', 100, 150);
+
+            ctx3.strokeStyle = '#ffcc00';
+            ctx3.lineWidth = 3;
+
+            // Back button
+            ctx3.strokeRect(300, 400, 600, 200);
+            ctx3.font = '48px monospace';
+            ctx3.fillText('← Back to Slide 1', 350, 530);
+
+            // Forward button
+            ctx3.strokeRect(1000, 400, 600, 200);
+            ctx3.fillText('Start Over →', 1050, 530);
+
+            slide3.setBackground(canvas3.toDataURL());
+
+            slide3.addHotspot(new Hotspot(
+                300, 400, 600, 200,
+                HotspotAction.slide(0) // Go to slide 1
+            ));
+
+            slide3.addHotspot(new Hotspot(
+                1000, 400, 600, 200,
+                HotspotAction.slide(0) // Go to slide 1
+            ));
+
+            slideshow.addSlide(slide3);
+
+            // ========================================
+            // Open slideshow
+            // ========================================
+            document.getElementById('status').innerHTML = `
+                <strong>✅ Test slideshow created!</strong><br><br>
+                <strong>Slide 1:</strong> Code Examples (3 hotspots)<br>
+                - Hello World (opens Pyret editor)<br>
+                - Math (runs 2+2)<br>
+                - Counter (runs interactive counter program)<br><br>
+                <strong>Slide 2:</strong> Table Example<br>
+                - Interactive DataTable with search/sort<br><br>
+                <strong>Slide 3:</strong> Navigation<br>
+                - Hotspots that jump between slides<br><br>
+                <em>Try clicking the yellow regions!</em>
+            `;
+
+            // Wait a moment then open
+            setTimeout(() => {
+                openSlideshow(slideshow);
+            }, 500);
+        };
+
+        console.log('Integration test ready!');
+    </script>
+</body>
+</html>

@@ -764,12 +764,11 @@ function addCodeMirrorElement(filename, type, rel)
     // add element for code mirror
     const e = document.createElement(type);
     e.rel = rel;
-    filename = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/' + filename;
+    filename = 'vendor/codemirror/' + filename;
     if (type === 'link')
         e.href = filename;
     else
         e.src = filename;
-    e.crossOrigin = 'anonymous';
     document.head.appendChild(e);
     return e;
 }

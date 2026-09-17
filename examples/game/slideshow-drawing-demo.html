@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Slideshow Drawing Demo</title>
+
+    <!-- DataTables -->
+    <link href="vendor/datatables-demo/datatables.min.css" rel="stylesheet">
+    <script src="vendor/jquery-3.7.1.min.js"></script>
+    <script src="vendor/datatables-demo/datatables.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: monospace;
+        }
+        #info {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        button {
+            padding: 12px 24px;
+            background: #0e639c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h1>🎨 Slideshow Drawing Tools</h1>
+        <p><strong>Test the new drawing capabilities!</strong></p>
+
+        <h3>Features:</h3>
+        <ul>
+            <li><strong>Pen</strong> - Freehand drawing</li>
+            <li><strong>Eraser</strong> - Remove drawings</li>
+            <li><strong>Shapes</strong> - Lines, rectangles, circles</li>
+            <li><strong>Color palette</strong> - 8 colors</li>
+            <li><strong>Line width</strong> - 5 sizes</li>
+            <li><strong>Undo/Redo</strong> - Full history</li>
+            <li><strong>Auto-save</strong> - Drawings persist with slides</li>
+        </ul>
+
+        <h3>How to Use:</h3>
+        <ol>
+            <li>Click <strong>"Open Slideshow"</strong> below</li>
+            <li>Click <strong>"+ Add Slide"</strong> to create a blank canvas</li>
+            <li>Click <strong>"🎨 Draw"</strong> to enter drawing mode</li>
+            <li>Use the toolbar on the left to draw!</li>
+            <li>Click <strong>"🎨 Drawing..."</strong> again to exit drawing mode</li>
+            <li>Your drawings are saved automatically</li>
+            <li>Navigate between slides to see your work</li>
+        </ol>
+
+        <button onclick="openDemo()">Open Slideshow</button>
+    </div>
+
+    <script type="module">
+        import { Slideshow, Slide, Hotspot, HotspotAction } from './slideshowSystem.js';
+        import { openSlideshow } from './slideshowSystem.js';
+
+        window.openDemo = function() {
+            // Create a demo slideshow
+            const slideshow = new Slideshow("Drawing Demo");
+
+            // Add a title slide
+            const titleSlide = new Slide("Welcome");
+            const titleCanvas = document.createElement('canvas');
+            titleCanvas.width = 1920;
+            titleCanvas.height = 1080;
+            const titleCtx = titleCanvas.getContext('2d');
+
+            // Background
+            titleCtx.fillStyle = '#2a3f5f';
+            titleCtx.fillRect(0, 0, titleCanvas.width, titleCanvas.height);
+
+            // Text
+            titleCtx.fillStyle = '#fff';
+            titleCtx.font = 'bold 96px monospace';
+            titleCtx.textAlign = 'center';
+            titleCtx.fillText('Drawing Tools Demo', 960, 400);
+
+            titleCtx.font = '48px monospace';
+            titleCtx.fillStyle = '#aaa';
+            titleCtx.fillText('Create amazing hand-drawn slides!', 960, 500);
+
+            titleCtx.font = '32px monospace';
+            titleCtx.fillText('Click "+ Add Slide" then "🎨 Draw" to get started', 960, 900);
+
+            titleSlide.setBackground(titleCanvas.toDataURL());
+            slideshow.addSlide(titleSlide);
+
+            // Add a blank slide for drawing
+            const blankSlide = new Slide("Blank Canvas");
+            const blankCanvas = document.createElement('canvas');
+            blankCanvas.width = 1920;
+            blankCanvas.height = 1080;
+            const blankCtx = blankCanvas.getContext('2d');
+            blankCtx.fillStyle = '#ffffff';
+            blankCtx.fillRect(0, 0, blankCanvas.width, blankCanvas.height);
+
+            blankSlide.setBackground(blankCanvas.toDataURL());
+            slideshow.addSlide(blankSlide);
+
+            // Another blank slide with grid
+            const gridSlide = new Slide("Grid Canvas");
+            const gridCanvas = document.createElement('canvas');
+            gridCanvas.width = 1920;
+            gridCanvas.height = 1080;
+            const gridCtx = gridCanvas.getContext('2d');
+
+            // White background
+            gridCtx.fillStyle = '#ffffff';
+            gridCtx.fillRect(0, 0, gridCanvas.width, gridCanvas.height);
+
+            // Draw grid
+            gridCtx.strokeStyle = '#e0e0e0';
+            gridCtx.lineWidth = 1;
+
+            for (let x = 0; x < gridCanvas.width; x += 50) {
+                gridCtx.beginPath();
+                gridCtx.moveTo(x, 0);
+                gridCtx.lineTo(x, gridCanvas.height);
+                gridCtx.stroke();
+            }
+
+            for (let y = 0; y < gridCanvas.height; y += 50) {
+                gridCtx.beginPath();
+                gridCtx.moveTo(0, y);
+                gridCtx.lineTo(gridCanvas.width, y);
+                gridCtx.stroke();
+            }
+
+            gridSlide.setBackground(gridCanvas.toDataURL());
+            slideshow.addSlide(gridSlide);
+
+            // Open the slideshow
+            openSlideshow(slideshow);
+
+            console.log('Drawing demo slideshow opened!');
+        };
+    </script>
+</body>
+</html>
