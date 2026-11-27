@@ -1437,4 +1437,11 @@ function gameRenderPost()
 ///////////////////////////////////////////////////////////////////////////////
 // Startup LittleJS Engine with Box2D
 
-LJS.engineInit(gameInit, gameUpdate, gameUpdatePost, gameRender, gameRenderPost, ['tiles.png']);
+// When embedded (e.g. a Nina js card), the host sets __evalworld_noboot
+// and calls bootEngine itself with its own root element.
+export function bootEngine(rootElement, imageSources=['tiles.png']) {
+    return LJS.engineInit(gameInit, gameUpdate, gameUpdatePost, gameRender, gameRenderPost, imageSources, rootElement);
+}
+
+if (!globalThis.__evalworld_noboot)
+    bootEngine();
